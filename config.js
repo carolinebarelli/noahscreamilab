@@ -1,6 +1,6 @@
-// Fill these in from Supabase: Project Settings -> API (or "Connect").
-// The anon / publishable key is meant to be public; the database rules in schema.sql keep the data private.
+// Supabase connection for Noah's Creami Lab.
+// The publishable key is meant to be public; the database rules keep the data private to Noah and Caroline.
 window.CREAMI_CONFIG = {
-  supabaseUrl: 'https://YOUR-PROJECT-REF.supabase.co',
-  supabaseAnonKey: 'YOUR-ANON-KEY',
+  supabaseUrl: 'https://ktbjklmrupcjvcjzaagm.supabase.co',
+  supabaseAnonKey: 'sb_publishable__M4qGvLa-afPt4hut8LKVg_VV3Rdmjv',
 };
