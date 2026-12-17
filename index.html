@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noah's Creami Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8D%A6%3C/text%3E%3C/svg%3E">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="A shared Ninja Creami recipe book and pint log. Browse high-protein recipes, log each pint you freeze from a recipe or a custom mix, track when it is ready to spin, rate it with a roommate, log spins, filter by what is in the kitchen, and see stats and estimated calories. Espresso brown and caramel design with a drawn chocolate Creami pint, like a recipe tracker or freezer journal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--noah:#d4872f;--caro:#6492ec;--bg:#2b1911;--hero:#4a2a1b;--ink:#f7ece2;--soft:#3f271c;--line:#5e3d2d;--muted:#d2b8a6;--red:#e8a24f;--onred:#2b1911;--redd:#f0b46a;--mint:#7fd6b6;--card:#36211a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:var(--ink)}
+.hero h1{color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:20px;padding-top:26px;padding-bottom:22px}
+.hero h1{font-size:clamp(34px,6vw,54px);font-weight:700}
+.hero p{margin:10px 0 18px;max-width:46ch;font-size:17px;opacity:.95}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px}
+.stat b{display:block;font:700 30px/1 Fredoka,sans-serif}
+.stat span{font-size:14px;opacity:.9}
+.pint{width:100%;max-width:330px;justify-self:center;height:auto}
+.heroact{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{border:0;border-radius:999px;padding:11px 20px;min-height:44px;font-weight:800;background:var(--red);color:var(--onred)}
+.btn.white{background:var(--red);color:var(--onred)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.ghostw{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+.btn.small{padding:7px 14px;min-height:38px;font-size:14px}
+.btn.danger{background:transparent;color:var(--redd);border:2px solid var(--line)}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.pint{max-width:200px;order:-1}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Noah's Creami Lab</h1>
+      <p>Every pint, logged. Pick from 179 high-protein recipes or invent your own, see what you can make with what's on deck, and rate what comes out.</p>
+      <div class="stats">
+        <div class="stat"><b id="sPints">–</b><span>pints logged</span></div>
+        <div class="stat"><b id="sFreezer">–</b><span>in the freezer</span></div>
+        <div class="stat"><b id="sAvg">–</b><span>house rating</span></div>
+        <div class="stat"><b id="sReady">–</b><span>recipes ready to make</span></div>
+      </div>
+      <div class="heroact">
+        <button class="btn white" id="heroLog" type="button">Log a pint</button>
+        <button class="btn ghostw" id="heroNew" type="button">Add a recipe</button>
+      </div>
+    </div>
+    <svg class="pint" viewBox="0 0 300 330" role="img" aria-label="A Ninja Creami pint of chocolate ice cream with a caramel drizzle">
+      <ellipse cx="150" cy="312" rx="110" ry="12" fill="#000" opacity=".12"/>
+      <path d="M62 120 L78 300 Q150 322 222 300 L238 120 Z" fill="#fff"/>
+      <path d="M62 120 L78 300 Q150 322 222 300 L238 120 Z" fill="none" stroke="#1c0f09" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M69 190 Q150 212 231 190 L224 268 Q150 288 76 268 Z" fill="#e8a24f"/>
+      <text x="150" y="246" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="30" fill="#2b1911">16 OZ</text>
+      <path d="M60 104 Q150 128 240 104 L244 124 Q150 148 56 124 Z" fill="#1c0f09"/>
+      <path d="M78 104 C70 70 110 58 120 70 C118 38 170 30 180 58 C200 40 238 64 222 104 Q150 120 78 104 Z" fill="#7a4126" stroke="#1c0f09" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M104 92 C120 80 140 86 150 78 M160 90 C176 82 196 88 206 80" stroke="#a86a45" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="130" cy="62" r="5" fill="#2b1911"/><circle cx="176" cy="70" r="5" fill="#2b1911"/><circle cx="102" cy="84" r="4" fill="#2b1911"/><circle cx="200" cy="86" r="4" fill="#2b1911"/><circle cx="152" cy="58" r="4" fill="#f7ece2"/><circle cx="186" cy="92" r="3.5" fill="#f7ece2"/>
+      <path d="M118 40 q10 -26 30 -16 q22 10 34 -12" stroke="#e8a24f" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto}
+nav.tabs a{flex:none;padding:14px 16px;font-weight:800;color:var(--muted);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:44px}
+nav.tabs a[aria-current=page]{color:var(--redd);border-color:var(--red)}
+.status{font-size:14px;color:var(--muted);padding:10px 0 0}
+.status.warn{color:var(--redd);font-weight:700}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap">
+    <a href="#recipes" data-v="recipes">Recipes</a>
+    <a href="#pantry" data-v="pantry">Pantry</a>
+    <a href="#freezer" data-v="freezer">Freezer</a>
+    <a href="#history" data-v="history">Pint history</a>
+    <a href="#stats" data-v="stats">Stats</a>
+    <button type="button" id="signOut" class="btn ghost small" style="margin:auto 0 auto auto;flex:none" hidden>Sign out</button>
+  </div>
+</nav>
+<div class="wrap"><div class="status" id="status" role="status">Loading the recipe book…</div></div>
+
+<style>
+main{padding:14px 0 60px}
+.view[hidden]{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px}
+.tools input[type=search]{flex:1 1 240px;min-height:46px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 18px;font-size:16px}
+.tools select{min-height:46px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;min-height:40px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onred)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;text-align:start;width:100%}
+.card:hover{border-color:var(--red)}
+.card h3{font-size:20px}
+.card .cat{font-size:13px;font-weight:800;color:var(--mint)}
+.macros{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.macros b{color:var(--ink);font-weight:800}
+.stars{color:#f2b33d;letter-spacing:1px;font-size:15px}
+.stars .off{color:var(--line)}
+.count{font-size:13px;color:var(--muted)}
+.empty{padding:30px;border:2px dashed var(--line);border-radius:18px;text-align:center;color:var(--muted)}
+.more{display:flex;justify-content:center;margin-top:18px}
+.canmake{background:var(--soft);border-radius:18px;padding:10px 14px}
+.canmake select{min-height:44px}
+.need{font-size:14px;font-weight:700;color:var(--redd)}
+.need.ok{color:var(--mint)}
+.rt{display:inline-flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap}
+.rt i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.rt .stars{font-size:14px}
+.spinline{font-size:14px;color:var(--muted)}
+</style>
+<style>
+#gate{max-width:520px;margin:30px auto 80px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px}
+#gate h2{font-size:30px;margin-bottom:6px}
+#gate p{color:var(--muted);margin:0 0 14px}
+#gate form{display:flex;gap:10px;flex-wrap:wrap}
+#gate input{flex:1 1 240px;min-height:48px;border-radius:999px;border:2px solid var(--line);background:var(--bg);padding:0 18px;font-size:16px}
+#gateMsg{margin-top:12px;font-weight:700;min-height:1.4em}
+</style>
+<section id="gate" class="wrap" hidden aria-labelledby="gateTitle">
+  <h2 id="gateTitle">Sign in to the lab</h2>
+  <p>Enter your email and we'll send a sign-in link. Only Noah and Caroline have access.</p>
+  <form id="gateForm"><input type="email" id="gateEmail" autocomplete="email" required placeholder="you@example.com" aria-label="Email"><button class="btn" type="submit">Email me a link</button></form>
+  <div id="gateMsg" role="status"></div>
+</section>
+<main class="wrap" id="mainArea">
+<section class="view" id="v-recipes" aria-labelledby="hRec">
+  <h2 id="hRec" style="font-size:28px;margin:8px 0 4px">Recipe book</h2>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search recipes or ingredients (oreo, banana, peanut butter…)" aria-label="Search recipes">
+    <select id="sort" aria-label="Sort recipes">
+      <option value="az">A–Z</option>
+      <option value="kcal">Fewest calories</option>
+      <option value="protein">Most protein</option>
+      <option value="house">House favorites</option>
+      <option value="noah">Noah's top rated</option>
+      <option value="caroline">Caroline's top rated</option>
+      <option value="made">Most made</option>
+    </select>
+  </div>
+  <div class="tools canmake">
+    <label class="lbl" for="canMake">With what's on deck</label>
+    <select id="canMake">
+      <option value="">Show everything</option>
+      <option value="0">Can make right now</option>
+      <option value="1">Missing 1 thing at most</option>
+      <option value="2">Missing 2 things at most</option>
+    </select>
+    <label class="check" style="margin:0"><input type="checkbox" id="skipMix"> Skip mix-ins</label>
+  </div>
+  <div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
+  <div class="grid" id="recipeGrid"></div>
+  <div class="more"><button class="btn ghost" id="moreBtn" type="button" hidden>Show more</button></div>
+</section>
+
+<style>
+.list{display:flex;flex-direction:column;gap:12px}
+.row{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.row h3{font-size:20px}
+.row .meta{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.row .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ready{font-weight:800;color:var(--mint)}
+.wait{font-weight:800;color:var(--redd)}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px;grid-column:1/-1}
+.bar i{display:block;height:100%;background:var(--mint)}
+@media(max-width:560px){.row{grid-template-columns:1fr}.row .acts{justify-content:flex-start}}
+</style>
+<section class="view" id="v-freezer" hidden aria-labelledby="hFr">
+  <h2 id="hFr" style="font-size:28px;margin:8px 0 4px">In the freezer</h2>
+  <p style="margin:0 0 14px;color:var(--muted)">Pints need at least 16 hours before spinning. When one's done, mark it spun and rate it.</p>
+  <div class="list" id="freezerList"></div>
+</section>
+
+<section class="view" id="v-history" hidden aria-labelledby="hHi">
+  <h2 id="hHi" style="font-size:28px;margin:8px 0 4px">Pint history</h2>
+  <div class="tools">
+    <input type="search" id="hq" placeholder="Search history" aria-label="Search pint history">
+    <select id="hsort" aria-label="Sort history">
+      <option value="new">Newest first</option>
+      <option value="old">Oldest first</option>
+      <option value="best">Best rated</option>
+      <option value="kcal">Fewest calories</option>
+    </select>
+  </div>
+  <div class="list" id="historyList"></div>
+</section>
+<style>
+.ptop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start;margin:6px 0 10px}
+@media(max-width:760px){.ptop{grid-template-columns:1fr}}
+.big3{display:flex;flex-wrap:wrap;gap:12px 28px;margin:4px 0 14px}
+.big3 b{display:block;font:700 40px/1 Fredoka,sans-serif;color:var(--redd)}
+.big3 span{font-size:14px;color:var(--muted)}
+.buy{background:var(--soft);border-radius:18px;padding:14px 16px}
+.buy h3{font-size:18px;margin-bottom:6px}
+.buy ol{margin:0;padding-inline-start:20px}
+.buy li{margin:4px 0}
+.pgroup h3{font-size:19px;margin:18px 0 8px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:15px;text-align:start}
+.pchip small{font-weight:600;color:var(--muted);margin-inline-start:4px}
+.pchip[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#1d2a24}
+.pchip[aria-pressed=true] small{color:#1d2a24;opacity:.8}
+.pchip:disabled{opacity:.5}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.addrow input{flex:1 1 220px;min-height:46px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
+</style>
+<section class="view" id="v-pantry" hidden aria-labelledby="hPa">
+  <h2 id="hPa" style="font-size:28px;margin:8px 0 4px">What's on deck</h2>
+  <p style="margin:0 0 10px;color:var(--muted)">Tap everything in the kitchen. The recipe book filters to what Noah can make. Salt and anything marked optional never count against a recipe.</p>
+  <div class="ptop">
+    <div>
+      <div class="big3"><div><b id="pHave">0</b><span>items on deck</span></div><div><b id="pNow">0</b><span>recipes ready now</span></div><div><b id="pOne">0</b><span>missing just one thing</span></div></div>
+      <div class="dacts" style="margin-top:0"><button class="btn" type="button" id="pGo">See what he can make</button><button class="btn ghost" type="button" id="pClear">Clear all</button></div>
+    </div>
+    <div class="buy"><h3>Best things to buy next</h3><ol id="pBuy"></ol></div>
+  </div>
+  <div class="tools"><input type="search" id="pq" placeholder="Find an ingredient" aria-label="Find an ingredient"></div>
+  <div id="pGroups"></div>
+  <div class="pgroup"><h3>Something not on the list?</h3>
+    <form class="addrow" id="pAddForm"><input id="pAdd" maxlength="60" placeholder="e.g. chickpeas, kataifi, strawberry jam" aria-label="Add an ingredient"><button class="btn" type="submit">Add</button></form>
+    <div class="pchips" id="pExtra" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin:8px 0 6px}
+.fig{background:var(--soft);border-radius:18px;padding:14px 16px}
+.fig b{display:block;font:700 36px/1.05 Fredoka,sans-serif}
+.fig span{font-size:14px;color:var(--muted)}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.panel{border:2px solid var(--line);border-radius:18px;padding:16px}
+.panel h3{font-size:20px;margin-bottom:4px}
+.panel .sub2{font-size:14px;color:var(--muted);margin:0 0 12px}
+.cols{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:22px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.col .v{font-size:13px;font-weight:800}
+.col i{display:block;width:100%;max-width:46px;background:var(--noah);border-radius:4px 4px 0 0;min-height:2px}
+.col span{font-size:12px;color:var(--muted)}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}
+.hb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .tr{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--noah);border-radius:0 4px 4px 0}
+.hb .tr i.c{background:var(--caro)}
+.hb .val{font-weight:800;font-size:14px;white-space:nowrap}
+.duel{display:grid;gap:10px}
+.callout{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:15px;margin-top:12px}
+</style>
+<section class="view" id="v-stats" hidden aria-labelledby="hSt">
+  <h2 id="hSt" style="font-size:28px;margin:8px 0 4px">Creami stats</h2>
+  <div id="statsBody"></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:22px;padding:0;width:min(720px,calc(100vw - 20px));max-height:calc(100vh - 30px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(20,8,2,.5)}
+dialog::backdrop{background:rgba(30,14,6,.6)}
+.dh{position:sticky;top:0;background:var(--hero);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;z-index:2}
+.dh h2{font-size:clamp(24px,4vw,32px)}
+.dh .sub{font-size:14px;opacity:.9;margin-top:4px}
+.x{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;width:44px;height:44px;flex:none;font-size:22px;line-height:1}
+.db{padding:18px 20px 22px}
+.db h3{font-size:19px;margin:18px 0 8px;color:var(--redd)}
+.db ul,.db ol{margin:0;padding-inline-start:22px}
+.db li{margin:3px 0}
+.mbig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 6px}
+.mbig div{background:var(--soft);border-radius:14px;padding:10px;text-align:center}
+.mbig b{display:block;font:700 24px/1.1 Fredoka,sans-serif}
+.mbig span{font-size:13px;color:var(--muted)}
+.note{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:15px;margin:6px 0}
+.dacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.field{display:flex;flex-direction:column;gap:6px;margin:14px 0 0}
+.field label,.lbl{font-weight:800;font-size:15px}
+.field input,.field select,.field textarea{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;font-size:16px;min-height:46px}
+.field textarea{min-height:120px;resize:vertical;line-height:1.5}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+@media(max-width:560px){.two{grid-template-columns:1fr}.mbig{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--red);color:var(--onred);border-color:var(--red)}
+.rate{display:flex;gap:2px}
+.rate button{background:none;border:0;font-size:32px;width:44px;height:44px;color:var(--line);padding:0}
+.rate button.on{color:#f2b33d}
+.est{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15px}
+.est table{width:100%;border-collapse:collapse}
+.est td{padding:3px 0;vertical-align:top}
+.est td:last-child{text-align:end;white-space:nowrap;padding-inline-start:12px;font-weight:700}
+.est .unk{color:var(--redd)}
+.est .tot{font:700 22px/1.2 Fredoka,sans-serif;margin-top:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.hint{font-size:13px;color:var(--muted)}
+.err{color:var(--redd);font-weight:700;font-size:14px;min-height:1em}
+.check{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:700}
+.check input{width:22px;height:22px}
+.spinseq{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center;margin-bottom:8px}
+.spinseq .pchip{min-height:38px;padding:5px 12px;font-size:14px}
+.spinbtns button{font-size:14px;padding:6px 12px;min-height:40px}
+.raterow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.raterow .rt{width:6.5em;font-weight:800;font-size:15px}
+</style>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const nowLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const todayStr = () => nowLocal().slice(0, 10);
+const parseLocal = s => { if (!s) return null; const [d, t = '00:00'] = s.split('T'); const [y, m, dd] = d.split('-').map(Number); const [h, mi] = t.split(':').map(Number); return new Date(y, m - 1, dd, h || 0, mi || 0); };
+const fmtDate = s => { const d = parseLocal(s); return d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) : ''; };
+const fmtWhen = s => { const d = parseLocal(s); return d ? d.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
+const starStr = r => { r = Math.round(r || 0); return '★'.repeat(r) + `<span class="off">${'★'.repeat(5 - r)}</span>`; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const READY_H = 16;
+
+/* ---------- calorie estimator ---------- */
+// [pattern, kcal per gram, {per-unit kcal}]
+const FOODS = [
+  [/sprite zero|diet soda|zero sugar|coke zero|pepsi zero|diet (dr|root)/i, 0, { each: 0, cup: 0 }],
+  [/protein shake|core power|premier protein|fairlife shake|\bshake\b/i, 0.42, { each: 150 }],
+  [/eggnog|\bnog\b/i, 0.9, { cup: 220 }],
+  [/(fat[\s-]?free|skim|0%|nonfat).*(milk)|fairlife(?!.*(2%|whole))/i, 0.33, { cup: 80 }],
+  [/malted milk powder|milk powder/i, 4.0, { tbsp: 40 }],
+  [/buttermilk/i, 0.4, { cup: 100 }],
+  [/2%.*milk/i, 0.5, { cup: 120 }],
+  [/whole milk/i, 0.62, { cup: 150 }],
+  [/almond milk|cashew milk/i, 0.13, { cup: 30 }],
+  [/oat milk/i, 0.5, { cup: 120 }],
+  [/light coconut milk/i, 0.6, { cup: 150 }],
+  [/unsweetened coconut milk|coconut milk beverage/i, 0.2, { cup: 45 }],
+  [/coconut milk|coconut cream/i, 1.9, { cup: 445 }],
+  [/condensed milk/i, 3.2, { tbsp: 62, cup: 980 }],
+  [/evaporated milk/i, 1.35, { cup: 340 }],
+  [/heavy cream|whipping cream/i, 3.4, { tbsp: 51, cup: 820 }],
+  [/half[\s-]and[\s-]half/i, 1.3, { tbsp: 20, cup: 315 }],
+  [/cream cheese/i, 3.4, { tbsp: 50 }],
+  [/mascarpone/i, 4.3, { tbsp: 60 }],
+  [/protein frosting/i, 2.5, { tbsp: 40 }],
+  [/frosting|icing/i, 3.8, { tbsp: 60 }],
+  [/jam|jelly|preserves/i, 2.0, { tbsp: 35, tsp: 12 }],
+  [/cool whip|whipped (cream|topping)/i, 2.5, { tbsp: 12, cup: 200 }],
+  [/greek yogurt/i, 0.6, { cup: 140, each: 90 }],
+  [/yogurt/i, 0.65, { cup: 150, each: 100 }],
+  [/cottage cheese/i, 0.85, { cup: 200 }],
+  [/protein powder|whey|casein|scoop/i, 4.0, { scoop: 120, each: 120, tbsp: 30 }],
+  [/pb ?fit|pb ?2|peanut butter powder|pb powder|powdered peanut/i, 4.0, { tbsp: 23, each: 23 }],
+  [/peanut butter cups?|pb cups?|reese'?s(?! pieces)/i, 5.1, { each: 105 }],
+  [/peanut butter chips/i, 5.3, { tbsp: 75 }],
+  [/peanut butter|almond butter|cashew butter|nut butter|granola butter|pistachio (butter|cream)|cookie butter|biscoff spread/i, 5.9, { tbsp: 95, tsp: 32 }],
+  [/nutella|hazelnut spread/i, 5.4, { tbsp: 100, tsp: 33 }],
+  [/sugar[\s-]?free (chocolate )?(syrup|sauce)|lakanto chocolate|skinny syrup|sugar[\s-]?free .*syrup|syrup.*sugar[\s-]?free|zero[\s-]cal/i, 0.3, { tbsp: 5, tsp: 2 }],
+  [/sweetener|substitute|monk ?fruit|allulose|erythritol|stevia|swerve|splenda|lakanto|sucralose/i, 0, { tbsp: 0, tsp: 0, cup: 0, each: 0 }],
+  [/xanthan|guar|salt|food colou?ring|drops?\b.*colou?r|baking soda|\bice\b|water/i, 0, { tsp: 0, tbsp: 0, each: 0, cup: 0 }],
+  [/extract|flavou?ring|vanilla bean paste|vanilla paste|emulsion/i, 2.9, { tsp: 12, tbsp: 36, each: 0 }],
+  [/black cocoa|cocoa powder|cacao powder|cocoa/i, 2.3, { tbsp: 12, tsp: 4 }],
+  [/^\s*(of\s+)?espresso\b(?! powder)/i, 0.02, { each: 3, shot: 3 }],
+  [/espresso powder|instant coffee|instant espresso/i, 2, { tsp: 4, tbsp: 12, shot: 3 }],
+  [/espresso|coffee|cometeer|cold brew/i, 0.02, { each: 3, shot: 3, cup: 5 }],
+  [/matcha|green tea powder/i, 3, { tsp: 6, tbsp: 18 }],
+  [/thai tea|chai|tea\b/i, 0.05, { each: 5, cup: 5, tbsp: 5 }],
+  [/sugar[\s-]?free .*(pudding|jell?o)|(pudding|jell?o).*sugar[\s-]?free/i, 3.3, { each: 100, tbsp: 25 }],
+  [/pudding mix|jell?o/i, 3.8, { each: 360, tbsp: 40 }],
+  [/cinnamon|nutmeg|pumpkin pie spice|spice|cayenne|cumin|sumac|ginger|clove|cardamom|chili|garlic powder/i, 2.5, { tsp: 6, tbsp: 18, each: 0 }],
+  [/minced garlic|garlic/i, 1.5, { tsp: 5, each: 4 }],
+  [/olive oil|coconut oil|vegetable oil|oil\b/i, 8.7, { tsp: 40, tbsp: 120 }],
+  [/butter\b/i, 7.2, { tbsp: 100, tsp: 34 }],
+  [/honey/i, 3.0, { tbsp: 64, tsp: 21 }],
+  [/maple syrup/i, 2.6, { tbsp: 52, tsp: 17 }],
+  [/caramel|dulce de leche|butterscotch/i, 3.2, { tbsp: 60, tsp: 20 }],
+  [/brown sugar|powdered sugar|\bsugar\b|corn syrup|agave/i, 3.9, { tbsp: 48, tsp: 16, cup: 770 }],
+  [/mini oreos?/i, 4.7, { each: 13 }],
+  [/oreo thins?/i, 4.7, { each: 40 }],
+  [/oreos?/i, 4.7, { each: 53 }],
+  [/biscoff|lotus|speculoos/i, 4.8, { each: 38 }],
+  [/graham/i, 4.3, { each: 60, sheet: 60 }],
+  [/hormbles|chormbles/i, 3.0, { each: 100 }],
+  [/prime bites|protein brownie|protein muffin|mini muffins/i, 3.5, { each: 190 }],
+  [/quest|protein bar|protein cookie/i, 3.6, { each: 190 }],
+  [/cookie dough bites|cookie dough/i, 4.4, { each: 120, tbsp: 60 }],
+  [/brownie|blondie/i, 4.2, { each: 130 }],
+  [/cheesecake/i, 3.2, { each: 250 }],
+  [/cake pieces|cake|muffin|pop[\s-]?tart|little debbie|cinnamon roll|donut|pie crust|cookie|wafer|biscuit/i, 4.2, { each: 100 }],
+  [/white chocolate/i, 5.4, { tbsp: 80, each: 70 }],
+  [/m&m|reese'?s pieces|candies|skittles|candy/i, 4.9, { each: 4, tbsp: 70 }],
+  [/heath|toffee/i, 5.3, { each: 70 }],
+  [/espresso beans/i, 5.0, { each: 8 }],
+  [/chocolate chips?|choc chips?|chocolate chunks?|chocolate bar|chocolate square|chocolate|kit ?kat|hershey/i, 5.0, { tbsp: 70, each: 70 }],
+  [/marshmallow fluff|fluff|marshmallow creme/i, 3.2, { tbsp: 20 }],
+  [/marshmallows?/i, 3.2, { each: 23, cup: 160 }],
+  [/sprinkles|jimmies|nonpareils/i, 4.0, { tsp: 16, tbsp: 50 }],
+  [/frosted flakes|fruity pebbles|cocoa pebbles|cinnamon toast crunch|cookie crisp|rice krispies|cheerios|cereal|cornflakes|lucky charms/i, 3.9, { cup: 130 }],
+  [/granola|oats|oatmeal/i, 4.2, { cup: 300, tbsp: 30 }],
+  [/pecans?|walnuts?|almonds?|pistachios?|cashews?|hazelnuts?|macadamia|peanuts?|nuts/i, 6.2, { tbsp: 50, each: 7 }],
+  [/coconut flakes|shredded coconut|coconut/i, 5.5, { tbsp: 35 }],
+  [/acai/i, 0.8, { each: 80 }],
+  [/bananas?/i, 0.89, { each: 105, cup: 135 }],
+  [/strawberr/i, 0.32, { cup: 50, each: 4 }],
+  [/blueberr/i, 0.57, { cup: 85 }],
+  [/raspberr/i, 0.52, { cup: 64 }],
+  [/mango/i, 0.6, { cup: 100, each: 200 }],
+  [/cherr/i, 0.63, { cup: 95, each: 5 }],
+  [/peach/i, 0.4, { cup: 60, each: 60 }],
+  [/pineapple/i, 0.5, { cup: 83 }],
+  [/apples?\b/i, 0.52, { each: 95, cup: 60 }],
+  [/pumpkin/i, 0.34, { cup: 83 }],
+  [/lemon|lime/i, 0.22, { tbsp: 4, each: 15 }],
+  [/orange juice/i, 0.45, { cup: 110 }],
+  [/oranges?|clementine|mandarin/i, 0.47, { each: 60, cup: 85 }],
+  [/grapes?/i, 0.69, { cup: 104 }],
+  [/watermelon|melon/i, 0.3, { cup: 46 }],
+  [/chickpeas?/i, 1.2, { cup: 210 }],
+  [/carrots?/i, 0.41, { each: 25, cup: 50 }],
+  [/flour/i, 3.6, { tbsp: 28, cup: 455 }],
+  [/pretzels?/i, 3.8, { each: 10 }],
+  [/kataifi|phyllo/i, 3.8, {}],
+  [/eggs? yolks?/i, 3.2, { each: 55 }],
+  [/eggs?\b/i, 1.4, { each: 72 }],
+  [/fruit|berries/i, 0.5, { cup: 80 }],
+  [/root beer|dr ?pepper|soda|sprite|coke/i, 0.4, { each: 150, cup: 100 }],
+];
+const UNIT = [
+  [/^(g|grams?|gr)\b/i, 'g'], [/^(kg)\b/i, 'kg'], [/^(ml|milliliters?|mls)\b/i, 'ml'], [/^(l|liters?)\b/i, 'l'],
+  [/^(oz|ounces?)\b/i, 'oz'], [/^(fl\.? ?oz)\b/i, 'oz'], [/^(lbs?|pounds?)\b/i, 'lb'],
+  [/^(tsp|teaspoons?|t)\b/, 'tsp'], [/^(tbsp|tablespoons?|tbs|T)\b/, 'tbsp'], [/^(cups?|c)\b/i, 'cup'],
+  [/^(scoops?)\b/i, 'scoop'], [/^(shots?)\b/i, 'shot'], [/^(sheets?)\b/i, 'sheet'], [/^(cans?)\b/i, 'can'],
+  [/^(pinch|dash|drops?|sprinkles?|splash)\b/i, 'trace'],
+];
+const FR = { '½': .5, '¼': .25, '¾': .75, '⅛': .125, '⅓': 1 / 3, '⅔': 2 / 3 };
+function num(s) {
+  s = s.trim();
+  let m = s.match(/^(\d+)\s+(\d+)\/(\d+)/); if (m) return +m[1] + m[2] / m[3];
+  m = s.match(/^(\d+)\s*([½¼¾⅛⅓⅔])/); if (m) return +m[1] + FR[m[2]];
+  m = s.match(/^(\d*\.?\d+)\s*-\s*(\d*\.?\d+)/); if (m) return (+m[1] + +m[2]) / 2;
+  m = s.match(/^(\d+)\/(\d+)/); if (m) return m[1] / m[2];
+  m = s.match(/^(\d*\.?\d+)/); if (m) return +m[1];
+  if (FR[s[0]]) return FR[s[0]];
+  return null;
+}
+const QTY_RE = /^(?:~|about |approx\.? )?((?:\d+\s+\d+\/\d+)|(?:\d+\s*[½¼¾⅛⅓⅔])|(?:\d*\.?\d+\s*-\s*\d*\.?\d+)|(?:\d+\/\d+)|(?:\d*\.?\d+)|[½¼¾⅛⅓⅔])\s*/;
+function estimateLine(line) {
+  const raw = line.trim();
+  if (!raw || /^—.*—$/.test(raw)) return { kcal: 0, skip: true };
+  const stated = raw.match(/\((?:~)?(\d+)\s*(?:cal|kcal|calories)\b/i) || raw.match(/~?(\d+)\s*calories worth/i);
+  let s = raw.replace(/^(a|an)\s+(?!pinch|dash|few|splash|drop)/i, '1 ');
+  let q = null, unit = null, m = s.match(QTY_RE);
+  if (/^(a |an )?(pinch|dash|splash|drops?|few drops|sprinkle)/i.test(s)) return { kcal: 0 };
+  if (m) { q = num(m[1]); s = s.slice(m[0].length); }
+  for (const [re, u] of UNIT) { const um = s.match(re); if (um) { unit = u; s = s.slice(um[0].length).trim(); break; } }
+  if (unit === 'trace') return { kcal: 0 };
+  s = s.replace(/^of\s+(an?|the)?\s*/i, '');
+  // weight hiding after count, e.g. "1 package (49g) Quest" or "⅓ (27g) of a bar"
+  if (!unit) { const w = s.match(/^\((\d*\.?\d+)\s*g\)/); if (w) { unit = 'g'; q = +w[1]; s = s.slice(w[0].length); } }
+  s = s.replace(/^of\s+(an?|the)?\s*/i, '');
+  const food = FOODS.find(f => f[0].test(s)) || FOODS.find(f => f[0].test(raw));
+  if (stated && (!food || !unit)) return { kcal: +stated[1] * (q && !unit && q < 1 ? 1 : 1) };
+  if (!food) return { kcal: null };
+  const [, perG, per] = food;
+  if (q == null) q = 1;
+  let grams = null;
+  if (unit === 'g') grams = q; else if (unit === 'kg') grams = q * 1000; else if (unit === 'oz') grams = q * 28.35; else if (unit === 'lb') grams = q * 453.6;
+  else if (unit === 'ml') grams = q * (perG > 8 ? 0.92 : 1); else if (unit === 'l') grams = q * 1000;
+  else if (unit === 'can') grams = q * 400;
+  if (grams != null) return { kcal: grams * perG };
+  if (unit && per[unit] != null) return { kcal: q * per[unit] };
+  if (unit === 'tsp' && per.tbsp != null) return { kcal: q * per.tbsp / 3 };
+  if (unit === 'tbsp' && per.tsp != null) return { kcal: q * per.tsp * 3 };
+  if (unit === 'cup' && per.tbsp != null) return { kcal: q * per.tbsp * 16 };
+  if ((unit === 'tsp' || unit === 'tbsp') && perG != null) return { kcal: q * (unit === 'tsp' ? 4.5 : 14) * perG };
+  if (unit === 'cup') return { kcal: q * 240 * perG };
+  if (!unit && stated) return { kcal: +stated[1] };
+  if (!unit && per.each != null) return { kcal: q * per.each };
+  if (!unit && per.scoop != null) return { kcal: q * per.scoop };
+  return { kcal: null };
+}
+function estimate(lines, overrides = {}) {
+  let total = 0, unknown = 0;
+  const rows = lines.filter(l => l.trim()).map(l => {
+    const key = l.trim();
+    let r = overrides[key] != null ? { kcal: overrides[key], src: 'claude' } : estimateLine(key);
+    if (r.kcal == null) unknown++; else total += r.kcal;
+    return { line: key, kcal: r.kcal == null ? null : Math.round(r.kcal), skip: r.skip, src: r.src };
+  });
+  return { rows, total: Math.round(total), unknown };
+}
+
+/* ---------- pantry ---------- */
+// [id, display name, group, pattern]; first match wins, so specific items come before general ones
+const PANTRY = [
+  // never required
+  ['fairlife', 'Fat free Fairlife milk', 'Bases', /fat[\s-]?free fairlife|fairlife milk|^\d+g? ?fat free fairlife|fat free milk|skim milk|~?\d+g fat free fairlife|fairlife$/i],
+  ['shake-vanilla', 'Vanilla protein shake', 'Bases', /vanilla protein shake|vanilla protein$/i],
+  ['shake-choc', 'Chocolate protein shake', 'Bases', /chocolate protein shake/i],
+  ['shake-straw', 'Strawberry protein shake', 'Bases', /strawberry protein shake/i],
+  ['shake-caramel', 'Caramel protein shake', 'Bases', /caramel (fairlife |protein )?shake/i],
+  ['shake-other', 'Other protein shake', 'Bases', /protein shake|fairlife shake/i],
+  ['powder', 'Protein powder', 'Bases', /protein powder/i],
+  ['almondmilk', 'Almond milk', 'Bases', /almond milk/i],
+  ['coconutmilk', 'Coconut milk', 'Bases', /coconut milk/i],
+  ['yogurt', 'Greek yogurt', 'Bases', /yogurt/i],
+  ['condensed', 'Sweetened condensed milk', 'Bases', /condensed milk/i],
+  ['creamcheese', 'Cream cheese', 'Bases', /cream cheese|mascarpone/i],
+  ['nog', 'Eggnog', 'Bases', /\bnog\b|eggnog/i],
+  ['egg', 'Eggs', 'Bases', /\beggs?\b/i],
+  ['buttermilk', 'Buttermilk', 'Bases', /buttermilk/i],
+  ['diet-soda', 'Diet soda', 'Bases', /diet (root beer|dr pepper|coke|soda)|sprite zero|zero sugar lemonade/i],
+  ['xanthan', 'Xanthan gum', 'Sweeteners & thickeners', /xanthan|guar/i],
+  ['sweetener', 'Zero-cal sweetener', 'Sweeteners & thickeners', /sweetener|monk ?fruit|sugar substitute|brown sugar substitute|allulose|erythritol/i],
+  ['pudding', 'Jell-O pudding mix', 'Sweeteners & thickeners', /pudding mix|jell?o/i],
+  ['choc-sauce', 'Sugar-free chocolate sauce', 'Sweeteners & thickeners', /chocolate (sauce|syrup)/i],
+  ['caramel', 'Caramel syrup or sauce', 'Sweeteners & thickeners', /caramel (syrup|sauce)|^\d+g caramel$|caramel$|dulce de leche/i],
+  ['sf-syrup', 'Sugar-free flavored syrups', 'Sweeteners & thickeners', /skinny syrup|sugar[\s-]?free.*syrup|syrup/i],
+  ['fluff', 'Marshmallow fluff', 'Sweeteners & thickeners', /fluff|marshmallow creme/i],
+  ['vanilla', 'Vanilla bean paste or extract', 'Flavorings', /vanilla bean paste|vanilla extract|vanilla paste/i],
+  ['cocoa', 'Cocoa powder', 'Flavorings', /cocoa/i],
+  ['peppermint', 'Peppermint extract', 'Flavorings', /peppermint extract/i],
+  ['cakebatter', 'Cake batter extract', 'Flavorings', /cake batter extract/i],
+  ['extracts', 'Other extracts & flavorings', 'Flavorings', /extract|emulsion|flavoring/i],
+  ['cinnamon', 'Cinnamon', 'Flavorings', /cinnamon(?! (toast|roll|bun|pop))/i],
+  ['pumpkinspice', 'Pumpkin pie spice / nutmeg', 'Flavorings', /pumpkin pie spice|nutmeg|clove|cayenne/i],
+  ['coffee', 'Espresso or instant coffee', 'Flavorings', /espresso(?! beans)|instant coffee|coffee|cometeer/i],
+  ['matcha', 'Matcha', 'Flavorings', /matcha/i],
+  ['tea', 'Chai or Thai tea', 'Flavorings', /chai|thai tea/i],
+  ['pbcups', 'Peanut butter cups', 'Mix-ins & candy', /pb cups?|peanut butter cups?|reese'?s (pb|pieces)|peanut butter candies/i],
+  ['pbchips', 'Peanut butter chips', 'Mix-ins & candy', /peanut butter chips/i],
+  ['pbfit', 'PB Fit / peanut butter powder', 'Nut butters', /pb ?fit|pb2|peanut butter powder/i],
+  ['pb', 'Peanut butter', 'Nut butters', /peanut butter(?! (protein|crunch))/i],
+  ['nutella', 'Nutella', 'Nut butters', /nutella|hazelnut/i],
+  ['pistachiobutter', 'Pistachio butter or cream', 'Nut butters', /pistachio (butter|cream)/i],
+  ['granolabutter', 'Granola or cookie butter', 'Nut butters', /granola butter|cookie butter/i],
+  ['oreo', 'Oreo Thins', 'Cookies & cereal', /oreo/i],
+  ['cookiedough', 'Cookie dough bites', 'Cookies & cereal', /cookie dough/i],
+  ['graham', 'Graham crackers', 'Cookies & cereal', /graham/i],
+  ['brownies', 'Protein brownies or muffins', 'Cookies & cereal', /prime bites|brownie|muffin|protein pastry/i],
+  ['cereal', 'Cereal', 'Cookies & cereal', /flakes(?! of)|pebbles|toast crunch|cookie crisp|go crush|cereal|krispies/i],
+  ['cookies', 'Cookies, wafers & pastries', 'Cookies & cereal', /cookie|wafer|biscoff|pop tart|pie crust|oatmeal cream pie|krispy treat|little debbie(?!.*powder)|cake pieces|waffle cone|cheesecake bites/i],
+  ['whitechoc', 'White chocolate chips', 'Mix-ins & candy', /white chocolate/i],
+  ['espressobeans', 'Chocolate-covered espresso beans', 'Mix-ins & candy', /chocolate covered espresso|espresso beans/i],
+  ['chocbar', 'Protein chocolate bars', 'Mix-ins & candy', /hormbles|chormbles|protein bar|gatsby|quest/i],
+  ['candy', 'Candy (M&Ms, Rolos, Heath…)', 'Mix-ins & candy', /m&m|rolos?|heath|toffee|candy bars?|candies|peppermint bark (chocolate|square)|kit ?kat/i],
+  ['chocchips', 'Chocolate chips', 'Mix-ins & candy', /chocolate chips?(?! cookie)|chocolate chunks?|choc chips|chocolate covered|chocolate square/i],
+  ['marshmallows', 'Mini marshmallows', 'Mix-ins & candy', /marshmallows?/i],
+  ['nuts', 'Nuts (almonds, pecans, walnuts…)', 'Mix-ins & candy', /almonds?(?! (nog|milk))|pecans?|walnuts?|pistachios|\bnuts\b|peanuts|pralines/i],
+  ['coconut', 'Coconut flakes', 'Mix-ins & candy', /coconut (flakes|shredded)|shredded coconut/i],
+  ['coconutoil', 'Coconut oil', 'Mix-ins & candy', /coconut oil/i],
+  ['sprinkles', 'Sprinkles', 'Mix-ins & candy', /sprinkles/i],
+  ['pretzels', 'Pretzels or chips', 'Mix-ins & candy', /pretzels?|potato chips/i],
+  ['whip', 'Whipped cream', 'Mix-ins & candy', /reddiwhip|whipped cream|cool whip/i],
+  ['banana', 'Bananas', 'Fruit', /banana(?! (bread|cream|pudding))/i],
+  ['strawberries', 'Strawberries', 'Fruit', /strawberr(?!y (protein|jam))/i],
+  ['berries', 'Other berries', 'Fruit', /blueberr|raspberr|berries/i],
+  ['mango', 'Mango', 'Fruit', /mango/i],
+  ['pineapple', 'Pineapple', 'Fruit', /pineapple/i],
+  ['cherries', 'Cherries', 'Fruit', /cherr/i],
+  ['pumpkin', 'Canned pumpkin', 'Fruit', /pumpkin/i],
+  ['apple', 'Apples', 'Fruit', /apples?\b/i],
+  ['peach', 'Peaches', 'Fruit', /peach/i],
+  ['orange', 'Oranges or OJ', 'Fruit', /orange/i],
+  ['lemon', 'Lemons', 'Fruit', /lemon/i],
+  ['acai', 'Acai puree', 'Fruit', /acai/i],
+  ['fruit', 'Any fruit (for sorbet)', 'Fruit', /\bfruit\b/i],
+];
+const PANTRY_GROUPS = ['Bases', 'Sweeteners & thickeners', 'Flavorings', 'Nut butters', 'Fruit', 'Cookies & cereal', 'Mix-ins & candy'];
+const PANTRY_BY_ID = new Map(PANTRY.map(p => [p.id = p[0], p]));
+function cleanName(line) {
+  return line.replace(/\([^)]*\)/g, '').replace(/^[~\d\s.½¼¾⅛⅓⅔\/-]*(g|ml|tsp|tbsp|cups?|scoops?|shots?|oz|sheets?|packages?|packets?|cans?|pieces?)?\b\s*/i, '')
+    .replace(/^(of |a |an |the |heaping )+/i, '').replace(/[,.]+$/, '').trim().toLowerCase();
+}
+// what one line needs: a pantry id, '_skip', or 'x:<cleaned name>' for things outside the list
+const SKIP = /^—.*—$|^(a |an )?(pinch|dash|splash|few sprinkles|sprinkles? of cayenne)|\(optional(?!ly)|optional\)|cereal milk you made|food colou?ring|zest and juice/i;
+function needOf(line) {
+  const l = line.trim();
+  if (!l || SKIP.test(l)) return '_skip';
+  const c = cleanName(l);
+  if (!c || /^(salt|water|ice|flaky salt)$/.test(c)) return '_skip';
+  const bare = l.replace(/\([^)]*\)/g, ' ');
+  let best = null, at = Infinity;
+  for (const p of PANTRY) { const i = bare.search(p[3]); if (i >= 0 && i < at) { at = i; best = p[0]; } }
+  return best || 'x:' + c;
+}
+const needCache = new Map();
+function needsFor(r, skipMix) {
+  const key = r.id + (skipMix ? ':b' : ':a') + ':' + (r.updatedAt || '');
+  if (needCache.has(key)) return needCache.get(key);
+  const lines = [...(r.ingredients || []), ...(skipMix ? [] : (r.mixins || []))];
+  const out = [...new Set(lines.map(needOf).filter(n => n !== '_skip'))];
+  needCache.set(key, out);
+  return out;
+}
+function haveIt(need, pantry) {
+  if (!need.startsWith('x:')) return pantry.have.includes(need);
+  const n = need.slice(2);
+  return pantry.extra.some(e => { const x = e.toLowerCase().trim(); return x && (n.includes(x) || x.includes(n)); });
+}
+function missingFor(r, pantry, skipMix) { return needsFor(r, skipMix).filter(n => !haveIt(n, pantry)); }
+const needLabel = n => n.startsWith('x:') ? n.slice(2) : (PANTRY_BY_ID.get(n)?.[1] || n);
+
+/* ---------- state ---------- */
+const S = { recipes: new Map(), logs: new Map(), pantry: { have: [], extra: [] }, loadedR: false, loadedL: false, loadedP: false, cat: 'All', limit: 48, view: 'recipes' };
+const RATERS = [{ k: 'noah', n: 'Noah', c: 'var(--noah)' }, { k: 'caroline', n: 'Caroline', c: 'var(--caro)' }];
+const rOf = (l, k) => (l.ratings && l.ratings[k]) || (k === 'noah' ? l.rating || 0 : 0);
+const avgOf = l => { const v = RATERS.map(r => rOf(l, r.k)).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+const rateTags = l => RATERS.filter(r => rOf(l, r.k)).map(r => `<span class="rt" aria-label="${r.n} ${rOf(l, r.k)} stars"><i style="background:${r.c}"></i>${r.n} <span class="stars">${starStr(rOf(l, r.k))}</span></span>`).join('');
+const SPIN_OPTS = ['Lite Ice Cream', 'Ice Cream', 'Sorbet', 'Gelato', 'Frozen Yogurt', 'Smoothie Bowl', 'Milkshake', 'Respin', 'Mix-in', 'Splash of milk'];
+const spinCount = sp => (sp || []).filter(x => x !== 'Splash of milk').length;
+function fmtSpins(sp) {
+  const out = [];
+  for (const x of sp || []) { const last = out[out.length - 1]; if (last && last.x === x) last.n++; else out.push({ x, n: 1 }); }
+  return out.map(o => o.x + (o.n > 1 ? ' ×' + o.n : '')).join(' → ');
+}
+function bookSpins(r) {
+  const out = [];
+  for (const st of (r && r.steps) || []) {
+    if (/again if|if (very )?powdery|until it reaches/i.test(st)) continue;
+    for (const m of st.matchAll(/["“]([^"”]+)["”]/g)) { const hit = SPIN_OPTS.find(o => o.toLowerCase() === m[1].toLowerCase().trim()); if (hit) out.push(hit); }
+  }
+  return out.length ? out : ['Lite Ice Cream', 'Respin'];
+}
+let db = null, sample = null;
+const CATS = ['All', 'Base flavors', 'Fan favorites', 'Cereal creations', 'Unique twists', 'Soft serve', 'Sundaes', 'Custom'];
+const catOf = r => r.source === 'custom' ? 'Custom' : r.category;
+
+let statsCache = null;
+function statsFor(rid) {
+  if (!statsCache) {
+    statsCache = new Map();
+    for (const l of S.logs.values()) {
+      if (!l.recipeId) continue;
+      const t = statsCache.get(l.recipeId) || { made: 0, sum: 0, n: 0, per: { noah: [0, 0], caroline: [0, 0] }, spins: [0, 0] };
+      t.made++;
+      for (const r of RATERS) { const v = rOf(l, r.k); if (v) { t.sum += v; t.n++; t.per[r.k][0] += v; t.per[r.k][1]++; } }
+      if (spinCount(l.spins)) { t.spins[0] += spinCount(l.spins); t.spins[1]++; }
+      statsCache.set(l.recipeId, t);
+    }
+  }
+  const t = statsCache.get(rid);
+  if (!t) return { made: 0, avg: 0, rated: 0, noah: 0, caroline: 0, spins: 0 };
+  return { made: t.made, avg: t.n ? t.sum / t.n : 0, rated: t.n, noah: t.per.noah[1] ? t.per.noah[0] / t.per.noah[1] : 0, caroline: t.per.caroline[1] ? t.per.caroline[0] / t.per.caroline[1] : 0, spins: t.spins[1] ? t.spins[0] / t.spins[1] : 0 };
+}
+function readyCounts(skipMix) {
+  let now = 0, one = 0;
+  if (!S.pantry.have.length && !S.pantry.extra.length) return { now, one };
+  for (const r of S.recipes.values()) {
+    if (r.category === 'Sundaes' || !needsFor(r, skipMix).length) continue;
+    const m = missingFor(r, S.pantry, skipMix).length;
+    if (m === 0) now++; else if (m === 1) one++;
+  }
+  return { now, one };
+}
+
+/* ---------- rendering ---------- */
+function setStatus(t, warn) { const el = $('#status'); el.textContent = t || ''; el.className = 'status' + (warn ? ' warn' : ''); el.hidden = !t; }
+
+function renderStats() {
+  const logs = [...S.logs.values()];
+  $('#sPints').textContent = logs.length;
+  $('#sFreezer').textContent = logs.filter(l => l.status === 'frozen').length;
+  const rated = logs.map(avgOf).filter(Boolean);
+  $('#sAvg').textContent = rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) + '★' : '–';
+  $('#sReady').textContent = S.loadedP && (S.pantry.have.length || S.pantry.extra.length) ? readyCounts(false).now : '–';
+}
+
+function renderCats() {
+  const counts = {};
+  for (const r of S.recipes.values()) { const c = catOf(r); counts[c] = (counts[c] || 0) + 1; }
+  $('#cats').innerHTML = CATS.filter(c => c === 'All' || counts[c]).map(c =>
+    `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${S.cat === c}">${esc(c)}${c === 'All' ? '' : ` <span style="opacity:.7">${counts[c]}</span>`}</button>`).join('');
+}
+
+function renderRecipes() {
+  const q = $('#q').value.trim().toLowerCase();
+  let list = [...S.recipes.values()].filter(r => (S.cat === 'All' || catOf(r) === S.cat) &&
+    (!q || (r.name + ' ' + (r.ingredients || []).join(' ') + ' ' + (r.mixins || []).join(' ')).toLowerCase().includes(q)));
+  const cm = $('#canMake').value, skipMix = $('#skipMix').checked;
+  const miss = new Map();
+  if (cm !== '') {
+    list = list.filter(r => {
+      if (r.category === 'Sundaes' || !needsFor(r, skipMix).length) return false;
+      const m = missingFor(r, S.pantry, skipMix); miss.set(r.id, m); return m.length <= +cm;
+    });
+  }
+  const st = new Map(list.map(r => [r.id, statsFor(r.id)]));
+  const sort = $('#sort').value;
+  list.sort((a, b) => (cm !== '' ? miss.get(a.id).length - miss.get(b.id).length : 0) || (sort === 'kcal' ? (a.kcal ?? 1e9) - (b.kcal ?? 1e9)
+    : sort === 'protein' ? (b.protein ?? -1) - (a.protein ?? -1)
+    : sort === 'house' ? (st.get(b.id).avg - st.get(a.id).avg) || st.get(b.id).made - st.get(a.id).made
+    : sort === 'noah' || sort === 'caroline' ? (st.get(b.id)[sort] - st.get(a.id)[sort]) || st.get(b.id).made - st.get(a.id).made
+    : sort === 'made' ? st.get(b.id).made - st.get(a.id).made || a.name.localeCompare(b.name)
+    : a.name.localeCompare(b.name)));
+  const grid = $('#recipeGrid');
+  if (!S.loadedR && !list.length) { grid.innerHTML = ''; return; }
+  if (!list.length) { grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${cm !== '' && !S.pantry.have.length && !S.pantry.extra.length ? 'Nothing is on deck yet. <a href="#pantry" style="color:var(--redd);font-weight:800">Add what\u2019s in the kitchen</a> and this fills up.' : S.recipes.size ? 'No recipes match that.' : 'The recipe book is empty. Add a recipe to get started.'}</div>`; $('#moreBtn').hidden = true; return; }
+  grid.innerHTML = list.slice(0, S.limit).map(r => {
+    const s = st.get(r.id);
+    return `<button class="card" type="button" data-rid="${esc(r.id)}">
+      <span class="cat">${esc(catOf(r))}</span>
+      <h3>${esc(r.name)}</h3>
+      <span class="macros">${r.kcal != null ? `<span><b>${esc(r.kcal)}</b> cal</span>` : r.category === 'Sundaes' ? '<span>Build a sundae</span>' : '<span>Cal varies</span>'}${r.protein != null ? `<span><b>${esc(r.protein)}g</b> protein</span>` : ''}${(r.mixins || []).length ? '<span>mix-ins</span>' : ''}</span>
+      ${s.made ? `<span class="stars" aria-label="${s.avg.toFixed(1)} stars">${s.rated ? starStr(s.avg) : ''} <span class="count">made ${s.made}×</span></span>` : ''}
+      ${cm !== '' ? (miss.get(r.id).length ? `<span class="need">Need: ${esc(miss.get(r.id).map(needLabel).join(', '))}</span>` : '<span class="need ok">Ready to make</span>') : ''}
+    </button>`;
+  }).join('');
+  $('#moreBtn').hidden = list.length <= S.limit;
+}
+
+function logTitle(l) { return l.name || (S.recipes.get(l.recipeId)?.name) || 'Custom pint'; }
+
+function renderFreezer() {
+  const el = $('#freezerList');
+  const list = [...S.logs.values()].filter(l => l.status === 'frozen').sort((a, b) => (a.frozenAt || '').localeCompare(b.frozenAt || ''));
+  if (!list.length) { el.innerHTML = `<div class="empty">${S.loadedL ? 'Freezer is empty. Log a pint when one goes in.' : 'Loading…'}</div>`; return; }
+  const now = Date.now();
+  el.innerHTML = list.map(l => {
+    const t = parseLocal(l.frozenAt); const h = t ? (now - t) / 36e5 : 0; const pct = Math.min(100, Math.max(0, h / READY_H * 100));
+    const left = READY_H - h;
+    return `<div class="row">
+      <div><h3>${esc(logTitle(l))}</h3>
+        <div class="meta"><span>Frozen ${esc(fmtWhen(l.frozenAt))}</span>${l.kcal != null ? `<span>~${esc(l.kcal)} cal</span>` : ''}
+        ${left <= 0 ? '<span class="ready">Ready to spin</span>' : `<span class="wait">Ready in ${left >= 1 ? Math.ceil(left) + ' h' : Math.ceil(left * 60) + ' min'}</span>`}</div></div>
+      <div class="acts"><button class="btn small" type="button" data-spin="${esc(l.id)}">Spun it · rate</button><button class="btn ghost small" type="button" data-edit="${esc(l.id)}">Edit</button></div>
+      <div class="bar" aria-hidden="true"><i style="width:${pct.toFixed(0)}%"></i></div>
+    </div>`;
+  }).join('');
+}
+
+function renderHistory() {
+  const el = $('#historyList');
+  const q = $('#hq').value.trim().toLowerCase();
+  let list = [...S.logs.values()].filter(l => !q || (logTitle(l) + ' ' + (l.notes || '') + ' ' + (l.ingredients || []).join(' ')).toLowerCase().includes(q));
+  const s = $('#hsort').value;
+  list.sort((a, b) => s === 'old' ? (a.frozenAt || '').localeCompare(b.frozenAt || '') : s === 'best' ? avgOf(b) - avgOf(a) : s === 'kcal' ? (a.kcal ?? 1e9) - (b.kcal ?? 1e9) : (b.frozenAt || '').localeCompare(a.frozenAt || ''));
+  if (!list.length) { el.innerHTML = `<div class="empty">${S.loadedL ? (S.logs.size ? 'Nothing matches.' : 'No pints logged yet.') : 'Loading…'}</div>`; return; }
+  el.innerHTML = list.map(l => `<div class="row">
+    <div><h3>${esc(logTitle(l))}</h3>
+      <div class="meta"><span>Frozen ${esc(fmtDate(l.frozenAt))}</span>${l.spunOn ? `<span>Eaten ${esc(fmtDate(l.spunOn))}</span>` : l.status === 'frozen' ? '<span class="wait">In freezer</span>' : ''}
+      ${l.kcal != null ? `<span>~${esc(l.kcal)} cal</span>` : ''}${l.recipeId ? '' : '<span>Custom</span>'}
+      ${rateTags(l)}</div>
+      ${spinCount(l.spins) ? `<div class="spinline">Spins: ${esc(fmtSpins(l.spins))}</div>` : ''}
+      ${l.notes ? `<div class="meta" style="margin-top:4px;color:var(--ink)">“${esc(l.notes)}”</div>` : ''}</div>
+    <div class="acts">${l.status === 'frozen' ? `<button class="btn small" type="button" data-spin="${esc(l.id)}">Spun it · rate</button>` : RATERS.some(r => !rOf(l, r.k)) ? `<button class="btn small" type="button" data-rate-log="${esc(l.id)}">Rate</button>` : ''}<button class="btn ghost small" type="button" data-edit="${esc(l.id)}">Edit</button></div>
+  </div>`).join('');
+}
+
+function renderAll() { statsCache = null; renderStats(); renderCats(); renderRecipes(); renderFreezer(); renderHistory(); renderPantry(); renderStatsPage(); if (openRecipeId && S.recipes.has(openRecipeId) && dlg.open && dlg.dataset.kind === 'recipe') showRecipe(openRecipeId); }
+
+
+/* ---------- pantry ui ---------- */
+let pSaveT = null, pChain = Promise.resolve();
+function savePantry() {
+  clearTimeout(pSaveT);
+  pSaveT = setTimeout(() => {
+    pSaveT = null;
+    const data = { have: [...S.pantry.have], extra: [...S.pantry.extra], updatedAt: new Date().toISOString() };
+    pChain = pChain.then(() => db.doc('pantry/house').set(data)).catch(e => setStatus(writeErr(e), true));
+  }, 600);
+}
+function togglePantry(id) {
+  if (!S.loadedP || !db) return;
+  const h = S.pantry.have, i = h.indexOf(id);
+  if (i >= 0) h.splice(i, 1); else h.push(id);
+  savePantry(); renderAll();
+}
+function confirmPantryClear(btn) {
+  btn.outerHTML = '<button class="btn danger" type="button" id="pClearYes">Yes, clear everything</button>';
+}
+let usageCache = null;
+function pantryUsage() {
+  if (usageCache && usageCache.n === S.recipes.size) return usageCache.m;
+  const m = new Map();
+  for (const r of S.recipes.values()) for (const n of needsFor(r, false)) m.set(n, (m.get(n) || 0) + 1);
+  usageCache = { n: S.recipes.size, m };
+  return m;
+}
+function renderPantry() {
+  const use = pantryUsage(), q = $('#pq').value.trim().toLowerCase(), have = new Set(S.pantry.have);
+  $('#pGroups').innerHTML = PANTRY_GROUPS.map(g => {
+    const items = PANTRY.filter(p => p[2] === g && (use.get(p[0]) || have.has(p[0])) && (!q || p[1].toLowerCase().includes(q)))
+      .sort((a, b) => (use.get(b[0]) || 0) - (use.get(a[0]) || 0));
+    if (!items.length) return '';
+    return `<div class="pgroup"><h3>${esc(g)}</h3><div class="pchips">${items.map(p => `<button type="button" class="pchip" data-pk="${p[0]}" aria-pressed="${have.has(p[0])}"${S.loadedP ? '' : ' disabled'}>${esc(p[1])}<small>${use.get(p[0]) || 0}</small></button>`).join('')}</div></div>`;
+  }).join('') || '<div class="empty">No ingredient by that name. Add it below.</div>';
+  $('#pExtra').innerHTML = S.pantry.extra.map((x, i) => `<button type="button" class="pchip" aria-pressed="true" data-px="${i}" aria-label="Remove ${esc(x)}">${esc(x)} ×</button>`).join('');
+  const { now, one } = readyCounts(false);
+  $('#pHave').textContent = S.pantry.have.length + S.pantry.extra.length;
+  $('#pNow').textContent = now; $('#pOne').textContent = one;
+  // what single purchase unlocks the most recipes
+  const unlock = new Map();
+  for (const r of S.recipes.values()) {
+    if (r.category === 'Sundaes' || !needsFor(r, false).length) continue;
+    const m = missingFor(r, S.pantry, false);
+    if (m.length === 1) unlock.set(m[0], (unlock.get(m[0]) || 0) + 1);
+  }
+  const top = [...unlock.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $('#pBuy').innerHTML = top.length ? top.map(([n, c]) => `<li><b>${esc(needLabel(n))}</b> unlocks ${c} recipe${c > 1 ? 's' : ''}</li>`).join('')
+    : `<li style="list-style:none;margin-inline-start:-20px;color:var(--muted)">${S.pantry.have.length ? 'Nothing is one item away right now.' : 'Tap what\u2019s in the kitchen to see what to buy.'}</li>`;
+}
+
+/* ---------- stats page ---------- */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function weekKey(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return x.getTime(); }
+function hbars(rows, max, cls) {
+  return `<div class="hb">${rows.map(r => `<span class="nm" title="${esc(r.name)}">${esc(r.name)}</span><span class="tr" title="${esc(r.name)}: ${esc(r.label)}"><i class="${cls || ''}" style="width:${Math.max(2, r.v / max * 100).toFixed(1)}%"></i></span><span class="val">${esc(r.label)}</span>`).join('')}</div>`;
+}
+function renderStatsPage() {
+  const el = $('#statsBody');
+  const logs = [...S.logs.values()];
+  if (!logs.length) { el.innerHTML = `<div class="empty">${S.loadedL ? 'Stats show up after the first pint is logged.' : 'Loading…'}</div>`; return; }
+  const now = new Date(), thisMonth = logs.filter(l => { const d = parseLocal(l.frozenAt); return d && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); }).length;
+  const bookIds = new Set([...S.recipes.values()].filter(r => r.source !== 'custom').map(r => r.id));
+  const tried = new Set(logs.filter(l => bookIds.has(l.recipeId)).map(l => l.recipeId));
+  const kc = logs.map(l => l.kcal).filter(v => v != null);
+  const prot = logs.map(l => l.protein).filter(v => v != null);
+  const spun = logs.filter(l => spinCount(l.spins));
+  const avgSpins = spun.length ? spun.reduce((a, l) => a + spinCount(l.spins), 0) / spun.length : 0;
+  // streak of weeks with a pint
+  const weeks = new Set(logs.map(l => parseLocal(l.frozenAt)).filter(Boolean).map(weekKey));
+  let cur = 0, k = weekKey(now); if (!weeks.has(k)) k -= 6048e5; while (weeks.has(k)) { cur++; k -= 6048e5; }
+  let best = 0, run = 0, prev = null; for (const w of [...weeks].sort((a, b) => a - b)) { run = prev != null && Math.round((w - prev) / 6048e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = w; }
+  // pints per month, last 6
+  const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ y: d.getFullYear(), m: d.getMonth(), n: 0 }); }
+  for (const l of logs) { const d = parseLocal(l.frozenAt); const mm = d && months.find(x => x.y === d.getFullYear() && x.m === d.getMonth()); if (mm) mm.n++; }
+  const mmax = Math.max(1, ...months.map(x => x.n));
+  // ratings
+  const per = RATERS.map(r => { const v = logs.map(l => rOf(l, r.k)).filter(Boolean); return { ...r, n: v.length, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0 }; });
+  const both = logs.filter(l => rOf(l, 'noah') && rOf(l, 'caroline'));
+  const agree = both.filter(l => Math.abs(rOf(l, 'noah') - rOf(l, 'caroline')) <= 1).length;
+  const split = both.slice().sort((a, b) => Math.abs(rOf(b, 'noah') - rOf(b, 'caroline')) - Math.abs(rOf(a, 'noah') - rOf(a, 'caroline')))[0];
+  // favourites and most made, by recipe (customs by name)
+  const byR = new Map();
+  for (const l of logs) { const key = l.recipeId || 'n:' + logTitle(l); const t = byR.get(key) || { name: logTitle(l), made: 0, sum: 0, n: 0 }; t.made++; const a = avgOf(l); if (a) { t.sum += a; t.n++; } byR.set(key, t); }
+  const favs = [...byR.values()].filter(t => t.n).map(t => ({ name: t.name, v: t.sum / t.n, label: (t.sum / t.n).toFixed(1) + '★' })).sort((a, b) => b.v - a.v).slice(0, 5);
+  const made = [...byR.values()].sort((a, b) => b.made - a.made).slice(0, 5).map(t => ({ name: t.name, v: t.made, label: t.made + '×' }));
+  const cats = new Map(); for (const l of logs) { const r = S.recipes.get(l.recipeId); const c = r ? catOf(r) : 'Custom'; cats.set(c, (cats.get(c) || 0) + 1); }
+  const catRows = [...cats.entries()].sort((a, b) => b[1] - a[1]).map(([name, v]) => ({ name, v, label: String(v) }));
+  const seqs = new Map(); for (const l of spun) { const f = fmtSpins(l.spins); seqs.set(f, (seqs.get(f) || 0) + 1); }
+  const topSeq = [...seqs.entries()].sort((a, b) => b[1] - a[1])[0];
+  const extra = spun.filter(l => (l.spins || []).filter(x => x === 'Respin').length >= 2).length;
+  const fig = (v, t) => `<div class="fig"><b>${esc(v)}</b><span>${esc(t)}</span></div>`;
+  el.innerHTML = `<div class="figs">
+    ${fig(logs.length, `pints logged · ${thisMonth} this month`)}
+    ${fig(`${tried.size}/${bookIds.size}`, 'cookbook recipes tried')}
+    ${fig(kc.length ? Math.round(kc.reduce((a, b) => a + b, 0) / kc.length) : '–', 'average calories per pint')}
+    ${fig(prot.length ? prot.reduce((a, b) => a + b, 0) + 'g' : '–', 'protein from cookbook pints')}
+    ${fig(cur ? cur + (cur === 1 ? ' week' : ' weeks') : '0', `pint streak · best ${best}`)}
+    ${fig(avgSpins ? avgSpins.toFixed(1) : '–', 'spins per pint, on average')}
+  </div>
+  <div class="panels">
+    <div class="panel"><h3>Pints per month</h3><p class="sub2">Last six months, by freeze date</p>
+      <div class="cols" role="img" aria-label="${esc(months.map(x => MONTHS[x.m] + ' ' + x.n).join(', '))}">${months.map(x => `<div class="col" title="${MONTHS[x.m]} ${x.y}: ${x.n} pint${x.n === 1 ? '' : 's'}"><span class="v">${x.n || ''}</span><i style="height:${(x.n / mmax * 100).toFixed(0)}%"></i><span>${MONTHS[x.m]}</span></div>`).join('')}</div></div>
+    <div class="panel"><h3>Roommate ratings</h3><p class="sub2">Average stars each of you gives</p>
+      <div class="duel">${hbars(per.map(r => ({ name: r.n, v: r.avg || 0, label: r.avg ? r.avg.toFixed(1) + '★ · ' + r.n + ' pint' + (r.n === 1 ? '' : 's') : 'no ratings' })), 5)}</div>
+      ${both.length ? `<div class="callout">You agree within one star on <b>${Math.round(agree / both.length * 100)}%</b> of the ${both.length} pint${both.length === 1 ? '' : 's'} you both rated.${split && Math.abs(rOf(split, 'noah') - rOf(split, 'caroline')) >= 2 ? ` Biggest split: <b>${esc(logTitle(split))}</b> (Noah ${rOf(split, 'noah')}★, Caroline ${rOf(split, 'caroline')}★).` : ''}</div>` : '<div class="callout">Once you both rate the same pint, this shows how often you agree.</div>'}</div>
+    <div class="panel"><h3>House favorites</h3><p class="sub2">Highest average rating, both of you combined</p>${favs.length ? hbars(favs, 5) : '<p class="sub2">No ratings yet.</p>'}</div>
+    <div class="panel"><h3>Most made</h3><p class="sub2">Pints logged per recipe</p>${hbars(made, Math.max(...made.map(m => m.v)))}</div>
+    <div class="panel"><h3>By category</h3><p class="sub2">Where the pints come from</p>${hbars(catRows, Math.max(...catRows.map(m => m.v)))}</div>
+    <div class="panel"><h3>Spin habits</h3><p class="sub2">From the spin log</p>${spun.length ? `<p style="margin:0 0 8px">Most common routine: <b>${esc(topSeq[0])}</b> (${topSeq[1]}×)</p><p style="margin:0">${extra} of ${spun.length} logged pints needed two or more respins.</p>` : '<p class="sub2">Log spins when a pint gets eaten and they show up here.</p>'}</div>
+  </div>`;
+  // colour the rating bars by person
+  el.querySelectorAll('.duel .tr i').forEach((i, n) => { if (n === 1) i.classList.add('c'); });
+}
+
+/* ---------- views ---------- */
+function route() {
+  const VIEWS = ['recipes', 'pantry', 'freezer', 'history', 'stats'];
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'recipes';
+  S.view = v;
+  for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+addEventListener('hashchange', route);
+
+/* ---------- dialog ---------- */
+const dlg = $('#dlg');
+let openRecipeId = null, draft = null;
+function openDlg(kind, html) { dlg.dataset.kind = kind; dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+function closeDlg() { draft = null; openRecipeId = null; if (dlg.open) dlg.close(); }
+dlg.addEventListener('close', () => { draft = null; openRecipeId = null; });
+dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
+
+function showRecipe(id) {
+  const r = S.recipes.get(id); if (!r) return;
+  openRecipeId = id;
+  const st = statsFor(id);
+  const logs = [...S.logs.values()].filter(l => l.recipeId === id).sort((a, b) => (b.frozenAt || '').localeCompare(a.frozenAt || ''));
+  const li = a => (a || []).map(x => /^—.*—$/.test(x) ? `<li style="list-style:none;margin-inline-start:-22px;font-weight:800;color:var(--muted)">${esc(x.replace(/—/g, '').trim())}</li>` : `<li>${esc(x)}</li>`).join('');
+  const miss = (S.pantry.have.length || S.pantry.extra.length) && needsFor(r, false).length ? missingFor(r, S.pantry, false) : null;
+  openDlg('recipe', `<div class="dh"><div><h2 id="dlgTitle">${esc(r.name)}</h2><div class="sub">${esc(catOf(r))}${st.made ? ` · made ${st.made}×` : ''}${st.noah ? ` · Noah ${st.noah.toFixed(1)}★` : ''}${st.caroline ? ` · Caroline ${st.caroline.toFixed(1)}★` : ''}${st.spins ? ` · usually ${Math.round(st.spins * 10) / 10} spins` : ''}</div></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    ${r.kcal != null ? `<div class="mbig"><div><b>${esc(r.kcal)}</b><span>calories / pint</span></div><div><b>${esc(r.protein ?? '–')}g</b><span>protein</span></div><div><b>${esc(r.carbs ?? '–')}g</b><span>carbs</span></div><div><b>${esc(r.fat ?? '–')}g</b><span>fat</span></div></div>` : ''}
+    ${miss ? `<div class="note" style="margin-top:0">${miss.length ? `<b>Not on deck:</b> ${esc(miss.map(needLabel).join(', '))}` : '<b style="color:var(--mint)">Everything for this is on deck.</b>'}</div>` : ''}
+    ${(r.bases || []).length ? `<h3>Ice cream base options</h3><ul>${li(r.bases)}</ul>` : ''}
+    ${(r.ingredients || []).length ? `<h3>Base</h3><ul>${li(r.ingredients)}</ul>` : ''}
+    ${(r.mixins || []).length ? `<h3>Mix-ins & toppings</h3><ul>${li(r.mixins)}</ul>` : ''}
+    ${(r.steps || []).length ? `<h3>${r.category === 'Sundaes' ? 'How to build' : 'Instructions'}</h3><ol>${(r.steps).map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+    ${(r.notes || []).length ? `<h3>Notes</h3>${r.notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}` : ''}
+    ${logs.length ? `<h3>Pints made</h3><ul>${logs.map(l => `<li>${esc(fmtDate(l.frozenAt))} ${l.status === 'frozen' ? '· in freezer' : rateTags(l)}${spinCount(l.spins) ? `<div class="spinline">${esc(fmtSpins(l.spins))}</div>` : ''}${l.notes ? `<div class="spinline">“${esc(l.notes)}”</div>` : ''}</li>`).join('')}</ul>` : ''}
+    <div class="dacts"><button class="btn" type="button" data-logfrom="${esc(id)}">Log a pint of this</button><button class="btn ghost" type="button" data-editrecipe="${esc(id)}">Edit recipe</button></div>
+  </div>`);
+}
+
+/* ----- log editor ----- */
+function newLogDraft(recipeId) {
+  const r = recipeId ? S.recipes.get(recipeId) : null;
+  return { id: null, recipeId: r ? r.id : null, name: '', ingText: r ? [...(r.ingredients || []), ...(r.mixins || [])].join('\n') : '', frozenAt: nowLocal(), status: 'frozen', spunOn: '', ratings: { noah: 0, caroline: 0 }, spins: [], notes: '', kcalManual: '', overrides: {}, saveAsRecipe: false, origIng: r ? [...(r.ingredients || []), ...(r.mixins || [])].join('\n') : '' };
+}
+function draftFromLog(l, spin) {
+  const r = l.recipeId ? S.recipes.get(l.recipeId) : null;
+  return { id: l.id, recipeId: l.recipeId || null, name: l.recipeId ? '' : (l.name || ''), ingText: (l.ingredients || []).join('\n'), frozenAt: l.frozenAt || nowLocal(), status: spin ? 'eaten' : (l.status || 'frozen'), spunOn: l.spunOn || (spin ? todayStr() : ''), ratings: { noah: rOf(l, 'noah'), caroline: rOf(l, 'caroline') }, spins: [...(l.spins || [])], notes: l.notes || '', kcalManual: l.kcalSource === 'manual' ? String(l.kcal) : '', overrides: { ...(l.overrides || {}) }, saveAsRecipe: false, origIng: r ? [...(r.ingredients || []), ...(r.mixins || [])].join('\n') : null, focusRate: spin };
+}
+function kcalFor(d) {
+  const lines = d.ingText.split('\n');
+  const r = d.recipeId ? S.recipes.get(d.recipeId) : null;
+  const est = estimate(lines, d.overrides);
+  if (d.kcalManual !== '' && !isNaN(+d.kcalManual)) return { est, kcal: Math.round(+d.kcalManual), src: 'manual' };
+  if (r && r.kcal != null) {
+    if (d.ingText.trim() === (d.origIng || '').trim()) return { est, kcal: r.kcal, src: 'recipe' };
+    // start from the book's number and adjust only for lines that changed
+    const orig = estimate((d.origIng || '').split('\n'), d.overrides).rows, now = est.rows;
+    const left = new Map(); for (const o of orig) left.set(o.line, (left.get(o.line) || 0) + 1);
+    let delta = 0, unknown = 0;
+    for (const n of now) { if (left.get(n.line)) left.set(n.line, left.get(n.line) - 1); else if (n.kcal == null) unknown++; else delta += n.kcal; }
+    for (const o of orig) if (left.get(o.line)) { left.set(o.line, left.get(o.line) - 1); delta -= o.kcal || 0; }
+    return { est: { ...est, unknown }, kcal: Math.max(0, Math.round(r.kcal + delta)), src: 'adjusted' };
+  }
+  return { est, kcal: est.total, src: 'estimate' };
+}
+function showLog(d) {
+  draft = d;
+  const opts = [...S.recipes.values()].sort((a, b) => a.name.localeCompare(b.name)).map(r => `<option value="${esc(r.id)}"${r.id === d.recipeId ? ' selected' : ''}>${esc(r.name)}</option>`).join('');
+  openDlg('log', `<div class="dh"><div><h2 id="dlgTitle">${d.id ? 'Edit pint' : 'Log a pint'}</h2><div class="sub">${d.id ? 'Update the details or add a rating' : 'What went into the freezer?'}</div></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form class="db" id="logForm">
+    <div class="field"><label for="lRecipe">Recipe</label>
+      <select id="lRecipe"><option value="">✎ Custom creation</option>${opts}</select></div>
+    <div class="field" id="nameWrap" ${d.recipeId ? 'hidden' : ''}><label for="lName">Name your creation</label><input id="lName" maxlength="80" placeholder="e.g. Midnight banana fluff" value="${esc(d.name)}"></div>
+    <div class="field"><label for="lIng">Ingredients <span class="hint">one per line, amounts first (400g milk, 1 scoop protein, 2 Oreo Thins)</span></label>
+      <textarea id="lIng" rows="7">${esc(d.ingText)}</textarea></div>
+    <div class="est" id="estBox" aria-live="polite"></div>
+    <div class="two">
+      <div class="field"><label for="lFrozen">Frozen on</label><input type="datetime-local" id="lFrozen" value="${esc(d.frozenAt)}"></div>
+      <div class="field"><label for="lKcal">Calorie override <span class="hint">optional</span></label><input type="number" inputmode="numeric" id="lKcal" min="0" step="1" placeholder="leave blank to use estimate" value="${esc(d.kcalManual)}"></div>
+    </div>
+    <div class="field"><span class="lbl" id="stLbl">Status</span>
+      <div class="seg" role="group" aria-labelledby="stLbl"><button type="button" data-st="frozen" aria-pressed="${d.status === 'frozen'}">In the freezer</button><button type="button" data-st="eaten" aria-pressed="${d.status === 'eaten'}">Spun & eaten</button></div></div>
+    <div id="eatWrap" ${d.status === 'eaten' ? '' : 'hidden'}>
+      <div class="field"><label for="lSpun">Eaten on</label><input type="date" id="lSpun" value="${esc(d.spunOn || todayStr())}" style="max-width:240px"></div>
+      <div class="field"><span class="lbl" id="spLbl">Spin log <span class="hint">tap each spin in order</span></span>
+        <div class="spinseq" id="spinSeq" aria-live="polite"></div>
+        <div class="seg spinbtns" role="group" aria-labelledby="spLbl">${SPIN_OPTS.map(o => `<button type="button" data-addspin="${esc(o)}">${o === 'Splash of milk' ? '+ ' : ''}${esc(o)}</button>`).join('')}</div>
+        <div class="seg" style="margin-top:6px"><button type="button" id="spinUndo">Undo last</button>${d.recipeId ? '<button type="button" id="spinBook">Use the book\u2019s spins</button>' : ''}<button type="button" id="spinClear">Clear</button></div>
+      </div>
+      <div class="field"><span class="lbl">Ratings <span class="hint">tap a star again to clear</span></span>
+        ${RATERS.map(r => `<div class="raterow"><span class="rt"><i style="background:${r.c}"></i>${r.n}</span><div class="rate" role="group" aria-label="${r.n}'s rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-rate="${n}" data-who="${r.k}" aria-label="${r.n}: ${n} star${n > 1 ? 's' : ''}" class="${n <= (d.ratings[r.k] || 0) ? 'on' : ''}">★</button>`).join('')}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="field"><label for="lNotes">Notes</label><textarea id="lNotes" rows="3" style="min-height:80px" placeholder="Texture, respins, what to change next time…">${esc(d.notes)}</textarea></div>
+    <label class="check" id="saveRWrap" ${d.recipeId ? 'hidden' : ''}><input type="checkbox" id="lSaveR" ${d.saveAsRecipe ? 'checked' : ''}> Also add this to the recipe book</label>
+    <div class="err" id="lErr"></div>
+    <div class="dacts"><button class="btn" type="submit">${d.id ? 'Save changes' : 'Save pint'}</button>${d.id ? '<button class="btn danger" type="button" id="lDel">Delete pint</button>' : ''}<button class="btn ghost" type="button" data-close>Cancel</button></div>
+  </form>`);
+  renderEst(); renderSpins();
+  if (d.focusRate) setTimeout(() => dlg.querySelector(d.focusRate === 'rate' ? '[data-rate="1"]' : '[data-addspin]')?.focus(), 50);
+}
+function renderSpins() {
+  const el = $('#spinSeq'); if (!el || !draft) return;
+  el.innerHTML = draft.spins.length ? draft.spins.map((x, i) => `<button type="button" class="pchip" data-rmspin="${i}" aria-label="Remove spin ${i + 1}, ${esc(x)}">${i + 1}. ${esc(x)} ×</button>`).join('') : '<span class="hint">No spins logged yet.</span>';
+}
+function renderEst() {
+  if (!draft) return;
+  const { est, kcal, src } = kcalFor(draft);
+  const box = $('#estBox'); if (!box) return;
+  const rows = est.rows.filter(r => !r.skip);
+  box.innerHTML = `${rows.length ? `<div class="scroll"><table>${rows.map(r => `<tr><td>${esc(r.line)}</td><td class="${r.kcal == null ? 'unk' : ''}">${r.kcal == null ? '?' : r.kcal + (r.src === 'claude' ? '*' : '')}</td></tr>`).join('')}</table></div>` : '<span class="hint">Add ingredients to see a calorie estimate.</span>'}
+  <div class="tot"><span>${kcal} cal <span class="hint" style="font:600 14px Nunito">${src === 'recipe' ? 'from the recipe book' : src === 'adjusted' ? 'recipe book, adjusted for your changes' : src === 'manual' ? 'your override' : 'estimated'}</span></span>
+  ${est.unknown && sample ? `<button class="btn small" type="button" id="askClaude">Estimate ${est.unknown} unknown with Claude</button>` : ''}</div>
+  ${est.unknown ? `<div class="hint">${est.unknown} ingredient${est.unknown > 1 ? 's' : ''} not recognized and not counted. Add an amount and a common name, use the override, ${sample ? 'or ask Claude.' : 'or leave it.'}</div>` : src === 'estimate' || src === 'adjusted' ? '<div class="hint">Rough estimate from common nutrition values; brands vary.</div>' : ''}`;
+}
+async function askClaude(btn) {
+  const unk = estimate(draft.ingText.split('\n'), draft.overrides).rows.filter(r => r.kcal == null).map(r => r.line);
+  if (!unk.length) return;
+  btn.disabled = true; btn.textContent = 'Asking Claude…';
+  try {
+    const res = await sample.json(`Estimate the calories for each ingredient line below, as used in a Ninja Creami ice cream pint. Assume typical US grocery products. Reply with only a JSON array of integers, one per line, same order.\n\n${unk.map((l, i) => `${i + 1}. ${l}`).join('\n')}`, { modelTier: 'quick' });
+    const arr = Array.isArray(res) ? res : (res && Array.isArray(res.calories) ? res.calories : []);
+    unk.forEach((l, i) => { const v = Number(arr[i]); if (isFinite(v) && v >= 0) draft.overrides[l] = Math.round(v); });
+    renderEst();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = e && e.code === 'rate_limited' ? 'Claude is busy, try again shortly' : 'Couldn\u2019t reach Claude';
+    if (e && e.code === 'not_granted') { sample = null; renderEst(); }
+  }
+}
+async function saveLog() {
+  const d = draft; const err = $('#lErr');
+  const lines = d.ingText.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!d.recipeId && !d.name.trim()) { err.textContent = 'Give your creation a name.'; $('#lName').focus(); return; }
+  if (!d.frozenAt) { err.textContent = 'When did it go in the freezer?'; return; }
+  const { kcal, src } = kcalFor(d);
+  const keep = {}; for (const l of lines) if (d.overrides[l] != null) keep[l] = d.overrides[l];
+  const r = d.recipeId ? S.recipes.get(d.recipeId) : null;
+  const id = d.id || uid();
+  const old = d.id ? S.logs.get(d.id) : null;
+  const doc = { recipeId: d.recipeId || null, name: r ? r.name : d.name.trim(), ingredients: lines, kcal, kcalSource: src, overrides: keep,
+    frozenAt: d.frozenAt, status: d.status, spunOn: d.status === 'eaten' ? (d.spunOn || todayStr()) : null,
+    ratings: d.status === 'eaten' ? { noah: d.ratings.noah || 0, caroline: d.ratings.caroline || 0 } : { noah: 0, caroline: 0 },
+    spins: d.status === 'eaten' ? [...d.spins] : [], protein: r && r.protein != null && (src === 'recipe' || src === 'adjusted') ? r.protein : null,
+    notes: d.notes.trim(), createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+  err.textContent = 'Saving…';
+  try {
+    if (d.saveAsRecipe && !d.recipeId) {
+      const rid = 'custom-' + uid();
+      const rec = { name: doc.name, category: 'Custom', source: 'custom', ingredients: lines, mixins: [], bases: [], steps: [], notes: doc.notes ? [doc.notes] : [], kcal, protein: null, carbs: null, fat: null, createdAt: new Date().toISOString() };
+      await db.collection('recipes').doc(rid).set(rec);
+      doc.recipeId = rid;
+    }
+    await db.collection('logs').doc(id).set(doc);
+    closeDlg();
+  } catch (e) { err.textContent = writeErr(e); }
+}
+function writeErr(e) {
+  if (e && e.code === 'invalid_argument') return 'Only Noah and Caroline can change the lab. Try signing in again.';
+  if (e && e.code === 'quota_exceeded') return 'The database is full. Delete some old pints and try again.';
+  return 'Couldn\u2019t save right now. Check your connection and try again.';
+}
+
+/* ----- recipe editor ----- */
+function showRecipeEdit(id) {
+  const r = id ? S.recipes.get(id) : null;
+  draft = { kind: 'recipe', id, name: r?.name || '', category: r ? catOf(r) : 'Custom', ing: (r?.ingredients || []).join('\n'), mix: (r?.mixins || []).join('\n'), steps: (r?.steps || []).join('\n'), notes: (r?.notes || []).join('\n'), kcal: r?.kcal ?? '', protein: r?.protein ?? '', carbs: r?.carbs ?? '', fat: r?.fat ?? '' };
+  const d = draft;
+  openDlg('redit', `<div class="dh"><div><h2 id="dlgTitle">${r ? 'Edit recipe' : 'New recipe'}</h2><div class="sub">Saved to the shared recipe book</div></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form class="db" id="recForm">
+    <div class="field"><label for="rName">Name</label><input id="rName" maxlength="80" value="${esc(d.name)}"></div>
+    <div class="field"><label for="rCat">Category</label><select id="rCat">${CATS.slice(1).map(c => `<option${c === d.category ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    <div class="field"><label for="rIng">Base ingredients <span class="hint">one per line</span></label><textarea id="rIng">${esc(d.ing)}</textarea></div>
+    <div class="field"><label for="rMix">Mix-ins & toppings <span class="hint">one per line</span></label><textarea id="rMix" style="min-height:80px">${esc(d.mix)}</textarea></div>
+    <div class="est" id="rEst"></div>
+    <div class="two">
+      <div class="field"><label for="rKcal">Calories per pint <span class="hint">blank = estimate</span></label><input type="number" inputmode="numeric" id="rKcal" min="0" value="${esc(d.kcal)}"></div>
+      <div class="field"><label for="rPro">Protein (g)</label><input type="number" inputmode="numeric" id="rPro" min="0" value="${esc(d.protein)}"></div>
+      <div class="field"><label for="rCarb">Carbs (g)</label><input type="number" inputmode="numeric" id="rCarb" min="0" value="${esc(d.carbs)}"></div>
+      <div class="field"><label for="rFat">Fat (g)</label><input type="number" inputmode="numeric" id="rFat" min="0" value="${esc(d.fat)}"></div>
+    </div>
+    <div class="field"><label for="rSteps">Steps <span class="hint">one per line</span></label><textarea id="rSteps">${esc(d.steps)}</textarea></div>
+    <div class="field"><label for="rNotes">Notes</label><textarea id="rNotes" style="min-height:80px">${esc(d.notes)}</textarea></div>
+    <div class="err" id="rErr"></div>
+    <div class="dacts"><button class="btn" type="submit">Save recipe</button>${r ? '<button class="btn danger" type="button" id="rDel">Delete recipe</button>' : ''}<button class="btn ghost" type="button" data-close>Cancel</button></div>
+  </form>`);
+  renderREst();
+}
+function renderREst() {
+  const box = $('#rEst'); if (!box || !draft) return;
+  const e = estimate((draft.ing + '\n' + draft.mix).split('\n'));
+  box.innerHTML = `<div class="tot" style="margin:0"><span>≈ ${e.total} cal <span class="hint" style="font:600 14px Nunito">estimated from ingredients</span></span></div>${e.unknown ? `<div class="hint">${e.unknown} line${e.unknown > 1 ? 's' : ''} not recognized.</div>` : ''}`;
+}
+async function saveRecipe() {
+  const d = draft, err = $('#rErr');
+  if (!d.name.trim()) { err.textContent = 'Give the recipe a name.'; $('#rName').focus(); return; }
+  const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
+  const n = v => v === '' || v == null || isNaN(+v) ? null : Math.round(+v);
+  const old = d.id ? S.recipes.get(d.id) : null;
+  const ing = lines(d.ing), mix = lines(d.mix);
+  const rec = { ...(old || {}), name: d.name.trim(), category: d.category === 'Custom' ? (old && old.source !== 'custom' ? old.category : 'Custom') : d.category,
+    source: d.category === 'Custom' ? 'custom' : (old?.source || 'custom'), ingredients: ing, mixins: mix, bases: old?.bases || [], steps: lines(d.steps), notes: lines(d.notes),
+    kcal: n(d.kcal) ?? estimate([...ing, ...mix]).total, protein: n(d.protein), carbs: n(d.carbs), fat: n(d.fat), updatedAt: new Date().toISOString() };
+  if (d.category !== 'Custom') rec.category = d.category;
+  delete rec.id;
+  if (!old) rec.createdAt = new Date().toISOString();
+  err.textContent = 'Saving…';
+  try { const id = d.id || 'custom-' + uid(); await db.collection('recipes').doc(id).set(rec); closeDlg(); showRecipe(id); }
+  catch (e) { err.textContent = writeErr(e); }
+}
+
+/* confirm inside the dialog */
+function confirmIn(boxSel, text, onYes) {
+  const err = $(boxSel);
+  err.innerHTML = `${esc(text)} <button class="btn small" type="button" id="cYes" style="margin-inline-start:8px">Yes, delete</button>`;
+  $('#cYes').onclick = onYes;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,a'); if (!t) return;
+  if (t.matches('[data-close]')) return closeDlg();
+  if (t.dataset.cat) { S.cat = t.dataset.cat; S.limit = 48; renderCats(); renderRecipes(); return; }
+  if (t.dataset.rid) return showRecipe(t.dataset.rid);
+  if (t.dataset.logfrom) return showLog(newLogDraft(t.dataset.logfrom));
+  if (t.dataset.editrecipe) return showRecipeEdit(t.dataset.editrecipe);
+  if (t.dataset.spin) { const l = S.logs.get(t.dataset.spin); if (l) showLog(draftFromLog(l, 'spin')); return; }
+  if (t.dataset.edit) { const l = S.logs.get(t.dataset.edit); if (l) showLog(draftFromLog(l, false)); return; }
+  if (t.id === 'heroLog') return showLog(newLogDraft(null));
+  if (t.id === 'heroNew') return showRecipeEdit(null);
+  if (t.id === 'moreBtn') { S.limit += 48; renderRecipes(); return; }
+  if (t.id === 'askClaude') return askClaude(t);
+  if (t.dataset.st && draft) { draft.status = t.dataset.st; if (draft.status === 'eaten' && !draft.spunOn) draft.spunOn = todayStr(); dlg.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', b.dataset.st === draft.status)); $('#eatWrap').hidden = draft.status !== 'eaten'; return; }
+  if (t.dataset.rate && draft) { const k = t.dataset.who, n = +t.dataset.rate; draft.ratings[k] = draft.ratings[k] === n ? 0 : n; dlg.querySelectorAll(`[data-who="${k}"]`).forEach(b => b.classList.toggle('on', +b.dataset.rate <= draft.ratings[k])); return; }
+  if (t.dataset.addspin && draft) { draft.spins.push(t.dataset.addspin); renderSpins(); return; }
+  if (t.dataset.rmspin && draft) { draft.spins.splice(+t.dataset.rmspin, 1); renderSpins(); return; }
+  if (t.id === 'spinUndo' && draft) { draft.spins.pop(); renderSpins(); return; }
+  if (t.id === 'spinClear' && draft) { draft.spins = []; renderSpins(); return; }
+  if (t.id === 'spinBook' && draft) { draft.spins = bookSpins(S.recipes.get(draft.recipeId)); renderSpins(); return; }
+  if (t.dataset.rateLog) { const l = S.logs.get(t.dataset.rateLog); if (l) { const d = draftFromLog(l, false); d.focusRate = 'rate'; showLog(d); } return; }
+  if (t.dataset.pk) { togglePantry(t.dataset.pk); return; }
+  if (t.dataset.px != null && t.dataset.px !== undefined && t.matches('[data-px]')) { if (!S.loadedP) return; S.pantry.extra.splice(+t.dataset.px, 1); savePantry(); renderAll(); return; }
+  if (t.id === 'pGo') { $('#canMake').value = '0'; S.cat = 'All'; location.hash = '#recipes'; renderAll(); return; }
+  if (t.id === 'pClear') { if (!S.loadedP) return; return confirmPantryClear(t); }
+  if (t.id === 'pClearYes') { S.pantry = { have: [], extra: [] }; savePantry(); renderAll(); return; }
+  if (t.id === 'lDel' && draft?.id) { const id = draft.id; return confirmIn('#lErr', 'Delete this pint for good?', async () => { try { await db.collection('logs').doc(id).delete(); closeDlg(); } catch (er) { $('#lErr').textContent = writeErr(er); } }); }
+  if (t.id === 'rDel' && draft?.id) { const id = draft.id; const n = statsFor(id).made; return confirmIn('#rErr', `Delete this recipe for good?${n ? ` Its ${n} logged pint${n > 1 ? 's' : ''} will stay in the history.` : ''}`, async () => { try { await db.collection('recipes').doc(id).delete(); closeDlg(); } catch (er) { $('#rErr').textContent = writeErr(er); } }); }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!draft) return;
+  if (dlg.dataset.kind === 'log') {
+    if (t.id === 'lIng') { draft.ingText = t.value; renderEst(); }
+    else if (t.id === 'lName') draft.name = t.value;
+    else if (t.id === 'lFrozen') draft.frozenAt = t.value;
+    else if (t.id === 'lKcal') { draft.kcalManual = t.value; renderEst(); }
+    else if (t.id === 'lSpun') draft.spunOn = t.value;
+    else if (t.id === 'lNotes') draft.notes = t.value;
+    else if (t.id === 'lSaveR') draft.saveAsRecipe = t.checked;
+  } else if (dlg.dataset.kind === 'redit') {
+    const map = { rName: 'name', rCat: 'category', rIng: 'ing', rMix: 'mix', rSteps: 'steps', rNotes: 'notes', rKcal: 'kcal', rPro: 'protein', rCarb: 'carbs', rFat: 'fat' };
+    if (map[t.id]) { draft[map[t.id]] = t.value; if (t.id === 'rIng' || t.id === 'rMix') renderREst(); }
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'lRecipe' && draft) {
+    const r = S.recipes.get(t.value);
+    draft.recipeId = r ? r.id : null;
+    const ing = r ? [...(r.ingredients || []), ...(r.mixins || [])].join('\n') : draft.ingText;
+    draft.origIng = r ? ing : null; draft.ingText = ing; draft.kcalManual = draft.kcalManual;
+    $('#lIng').value = ing; $('#nameWrap').hidden = !!r; $('#saveRWrap').hidden = !!r; renderEst();
+  }
+  if (t.id === 'lSaveR' && draft) draft.saveAsRecipe = t.checked;
+  if (t.id === 'rCat' && draft) draft.category = t.value;
+});
+document.addEventListener('submit', e => { if (e.target.id === 'pAddForm' || e.target.id === 'gateForm') return; e.preventDefault(); if (e.target.id === 'logForm') saveLog(); if (e.target.id === 'recForm') saveRecipe(); });
+$('#q').addEventListener('input', () => { S.limit = 48; renderRecipes(); });
+$('#sort').addEventListener('change', renderRecipes);
+$('#hq').addEventListener('input', renderHistory);
+$('#hsort').addEventListener('change', renderHistory);
+$('#canMake').addEventListener('change', () => { S.limit = 48; renderRecipes(); });
+$('#skipMix').addEventListener('change', () => { S.limit = 48; renderRecipes(); });
+$('#pq').addEventListener('input', renderPantry);
+$('#pAddForm').addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); const v = $('#pAdd').value.trim(); if (!v || !S.loadedP) return; if (!S.pantry.extra.some(x => x.toLowerCase() === v.toLowerCase())) S.pantry.extra.push(v); $('#pAdd').value = ''; savePantry(); renderAll(); });
+setInterval(() => { if (S.view === 'freezer') renderFreezer(); }, 60000);
+
+/* keep an open draft across page updates */
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => draft ? { draft: JSON.parse(JSON.stringify(draft)), kind: dlg.dataset.kind } : {});
+function restore(data) {
+  if (!data || !data.draft) return;
+  if (data.kind === 'log') showLog(data.draft);
+  else if (data.kind === 'redit') { showRecipeEdit(data.draft.id); Object.assign(draft, data.draft); }
+}
+
+/* ---------- supabase ---------- */
+const CFG = window.CREAMI_CONFIG || {};
+const sb = window.supabase && CFG.supabaseUrl && !/YOUR-/.test(CFG.supabaseUrl) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+function dbErr(e) { const m = (e && e.message) || ''; return { code: e && (e.code === '42501' || /row-level security|permission/i.test(m)) ? 'invalid_argument' : 'unavailable', message: m }; }
+// a small adapter with the same shape the app already uses: collection/doc, onSnapshot, set, delete
+function makeDb(client) {
+  const watchers = {}; // table -> Set of {map, emit, id?}
+  const watch = (t, w) => { (watchers[t] = watchers[t] || new Set()).add(w); return () => watchers[t].delete(w); };
+  const touch = (t, id, data) => { for (const w of watchers[t] || []) { if (w.id && w.id !== id) continue; if (data === null) w.map.delete(id); else w.map.set(id, data); w.emit(); } };
+  const snapDoc = (id, data) => ({ id, exists: data != null, data: () => data == null ? undefined : data, metadata: { fromCache: false, hasPendingWrites: false } });
+  let chan = 0;
+  function listen(t, id, next, err) {
+    const map = new Map(); let ready = false;
+    const emit = () => {
+      if (!ready) return;
+      if (id) next(snapDoc(id, map.has(id) ? map.get(id) : null));
+      else { const docs = [...map].map(([k, v]) => snapDoc(k, v)); next({ docs, size: docs.length, empty: !docs.length, docChanges: () => [], metadata: { fromCache: false, hasPendingWrites: false } }); }
+    };
+    const load = async () => {
+      let rows = [], from = 0;
+      for (;;) {
+        let q = client.from(t).select('id,data');
+        if (id) q = q.eq('id', id);
+        const { data, error } = await q.range(from, from + 999);
+        if (error) throw error;
+        rows = rows.concat(data || []);
+        if (!data || data.length < 1000) break;
+        from += 1000;
+      }
+      map.clear(); for (const r of rows) map.set(r.id, r.data);
+      ready = true; emit();
+    };
+    const unwatch = watch(t, { map, emit, id });
+    const ch = client.channel('creami-' + t + '-' + (++chan))
+      .on('postgres_changes', { event: '*', schema: 'public', table: t, ...(id ? { filter: 'id=eq.' + id } : {}) }, p => {
+        if (p.eventType === 'DELETE') map.delete(p.old.id); else map.set(p.new.id, p.new.data);
+        emit();
+      })
+      .subscribe(st => { if (st === 'SUBSCRIBED' && ready) load().catch(() => {}); });
+    load().catch(e => err && err(dbErr(e)));
+    return () => { unwatch(); client.removeChannel(ch); };
+  }
+  function docRef(t, id) {
+    return {
+      id,
+      onSnapshot: (next, err) => listen(t, id, next, err),
+      async set(data) { const { error } = await client.from(t).upsert({ id, data, updated_at: new Date().toISOString() }); if (error) throw dbErr(error); touch(t, id, data); },
+      async delete() { const { error } = await client.from(t).delete().eq('id', id); if (error) throw dbErr(error); touch(t, id, null); },
+    };
+  }
+  return {
+    collection: t => ({ onSnapshot: (next, err) => listen(t, null, next, err), doc: id => docRef(t, id) }),
+    doc: path => { const [t, id] = path.split('/'); return docRef(t, id); },
+  };
+}
+
+/* ---------- boot ---------- */
+route();
+renderAll();
+const gate = $('#gate'), mainArea = $('#mainArea');
+function showGate(msg) { gate.hidden = false; mainArea.hidden = true; $('nav.tabs').hidden = true; $('#signOut').hidden = true; setStatus(''); if (msg) $('#gateMsg').textContent = msg; }
+let booted = false;
+async function startLab() {
+  if (booted) return; booted = true;
+  gate.hidden = true; mainArea.hidden = false; $('nav.tabs').hidden = false; $('#signOut').hidden = false;
+  const { data: ok, error: memErr } = await sb.rpc('is_member');
+  if (memErr || !ok) { booted = false; await sb.auth.signOut(); showGate(memErr ? 'Couldn\u2019t check access. Try again in a moment.' : 'That email isn\u2019t on the list for this lab.'); return; }
+  db = makeDb(sb);
+  setStatus('Loading the recipe book…');
+  const timer = setTimeout(() => { if (!S.loadedR) setStatus('The recipe book can\u2019t be reached yet. It will appear once the connection comes back.', true); }, 10000);
+  const fail = e => { clearTimeout(timer); setStatus(e && e.code === 'invalid_argument' ? 'Your sign-in doesn\u2019t have access. Sign out and back in.' : 'Couldn\u2019t load the lab data. Try reloading in a moment.', true); };
+  db.collection('recipes').onSnapshot(snap => {
+    S.recipes = new Map(snap.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+    S.loadedR = true; clearTimeout(timer); setStatus('');
+    renderAll();
+  }, fail);
+  db.collection('logs').onSnapshot(snap => {
+    S.logs = new Map(snap.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+    S.loadedL = true;
+    renderAll();
+  }, fail);
+  db.doc('pantry/house').onSnapshot(snap => {
+    if (pSaveT) return; // a local change is waiting to be saved
+    const d = snap.exists ? snap.data() : {};
+    S.pantry = { have: Array.isArray(d.have) ? [...d.have] : [], extra: Array.isArray(d.extra) ? [...d.extra] : [] };
+    S.loadedP = true;
+    renderAll();
+  }, fail);
+}
+$('#gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#gateEmail').value.trim(); if (!email) return;
+  const btn = e.target.querySelector('button'); btn.disabled = true; $('#gateMsg').textContent = 'Sending…';
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+  btn.disabled = false;
+  $('#gateMsg').textContent = error ? (/signups? not allowed|not found|otp_disabled/i.test(error.message) ? 'That email isn\u2019t on the list for this lab.' : 'Couldn\u2019t send the link: ' + error.message) : 'Check your email for the sign-in link. You can close this tab.';
+});
+$('#signOut').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+if (!sb) {
+  showGate(); $('#gateForm').hidden = true;
+  $('#gateMsg').textContent = 'This site isn\u2019t connected to its database yet. Fill in config.js with the Supabase URL and anon key.';
+} else {
+  sb.auth.onAuthStateChange((ev, session) => { if (session) startLab(); });
+  sb.auth.getSession().then(({ data }) => { if (data.session) startLab(); else showGate(); });
+}
+if (hot?.ready) hot.ready(restore);
+}
+</script>
+</body>
+</html>
